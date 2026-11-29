@@ -1874,6 +1874,9 @@ function bukaLepas(e) {
     // Laporan Minggu tidak pernah diunggah: pada hari Minggu (WIB) laporan Sabtu kemarin dipakai, tanpa peringatan.
     var hariIni = new Date(T + 'T00:00:00Z'), kemarin = new Date(hariIni.getTime() - 86400000).toISOString().slice(0, 10);
     var pakaiSabtu = hariIni.getUTCDay() === 0 && L.tgl === kemarin;
+    // Dikirim hari Minggu: tanggal pengisian = Senin (H+1 dari hari kirim), bukan Minggu (H+1 dari Sabtu).
+    if (pakaiSabtu) tglAuto = new Date(hariIni.getTime() + 86400000).toISOString().slice(0, 10);
+    if (pakaiSabtu && !/^\d{4}-\d{2}-\d{2}$/.test(ui.kirimTgl.v)) tglIsi = tglAuto;
     var sent = L.kirim || {}, state = ui.kirimStatus && ui.kirimStatus.tgl === L.tgl ? ui.kirimStatus : null;
     var rows = {
       over: [
@@ -1902,10 +1905,10 @@ function bukaLepas(e) {
     var ringkas = 'Overstay: ' + (rows.over.every(function (r) { return r.e === 695447452 || r.v === 0; }) ? 'semua 0' : 'ada angka diubah') + ', ' + nilai('over', 695447452) + ' · Narapidana ' + nilai('tahanan', 492827328) + ' (Dewasa pria ' + nilai('tahanan', 1153046944) + ') · Tahanan ' + nilai('tahanan', 711426834) + ' · Seumur hidup ' + nilai('tahanan', 866273644) + ' · Mati ' + nilai('tahanan', 1661932080) + ' · Residivis ' + nilai('tahanan', 1693443024) + ' · Korupsi ' + nilai('pidsus', 1267789935) + ' · Narkoba ' + nilai('pidsus', 1192424098) + (Object.keys(ov.v).length ? ' · ' + Object.keys(ov.v).length + ' angka diubah manual' : '');
     add(root, h('div', { class: 'card' }, h('h2', { text: 'Kirim laporan harian' }),
       h('p', { style: 'margin:0 0 8px', text: 'Angka diambil dari laporan harian ' + P.tglID(L.tgl) + (L.jam ? ' pukul ' + L.jam.replace(':', '.') + ' WIB' : '') + '. Periksa angkanya (tiap angka bisa diketik ulang), lalu kirim ke ketiga form sekaligus, atau salin manual per angka.' }),
-      pakaiSabtu ? h('div', { class: 'note', text: 'Hari Minggu memakai laporan hari Sabtu (' + P.tglID(L.tgl) + '), karena laporan Minggu tidak diunggah.' }) : null,
+      pakaiSabtu ? h('div', { class: 'note', text: 'Hari Minggu memakai laporan hari Sabtu (' + P.tglID(L.tgl) + '), karena laporan Minggu tidak diunggah. Tanggal pengisian otomatis Senin.' }) : null,
       (L.tgl !== T && !pakaiSabtu) ? h('div', { class: 'msg warn', text: 'Laporan terbaru bertanggal ' + P.tglID(L.tgl) + ', bukan hari ini. Unggah laporan hari ini dulu bila belum.' }) : null,
       (sent.at && (sent.tglIsi || tglAuto) === tglIsi) ? h('div', { class: 'msg warn', text: 'Laporan ' + P.tglID(L.tgl) + ' sudah pernah dikirim (' + sent.at + ') dengan tanggal pengisian ' + tglIsi + '. Kirim lagi akan membuat jawaban ganda di form.' }) : null,
-      h('div', { class: 'note', text: 'Nama UPT: ' + NAMA_UPT + '. Tanggal pengisian otomatis H+1 dari tanggal laporan, bisa diubah di bawah.' })));
+      h('div', { class: 'note', text: 'Nama UPT: ' + NAMA_UPT + '. Tanggal pengisian otomatis H+1 dari hari kirim, bisa diubah di bawah.' })));
     var inp = h('input', { type: 'number', min: 0, value: napi, 'aria-label': 'Total narapidana', style: 'width:90px', onchange: function () { ui.kirimNapi = inp.value; render(); } });
     var inpTgl = h('input', { type: 'date', value: tglIsi, 'aria-label': 'Tanggal pengisian form', onchange: function () { ui.kirimTgl = { laporan: L.tgl, v: inpTgl.value }; render(); } });
     add(root, h('div', { class: 'card' }, h('div', { class: 'bar2' }, h('span', { text: 'Total narapidana (ubah bila perlu dikoreksi dari ' + L.jumlah + ')' }), inp),
