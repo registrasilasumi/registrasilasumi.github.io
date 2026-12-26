@@ -1,0 +1,5 @@
+Perubahan Kode.gs untuk penomoran surat (satu baris di api(), tepat sebelum baris op 'kirimform').
+Hanya kode editor yang bisa mengambil nomor dan mengubah pengaturannya.
+
++    if (op === 'nomorbuat' || op === 'nomoratur') return role === 'editor' ? penomoran_(op, args) : { error: { code: 'not_granted', message: 'Hanya editor yang bisa mengambil nomor surat.' } };
+     if (op === 'kirimform') return role === 'editor' ? kirimForm_(args) : { error: { code: 'not_granted', message: 'Hanya editor yang bisa mengirim laporan.' } };
