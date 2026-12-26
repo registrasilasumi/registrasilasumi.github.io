@@ -9,21 +9,24 @@
  * Nomor urut dihitung di sini, di dalam kunci skrip, supaya dua orang tidak mendapat nomor yang sama.
  * Urutan dihitung per kode surat per tahun. Nomor surat yang dihapus tidak dipakai ulang.
  * Surat dicatat di sheet 'surat_keluar', terpisah dari 'docs': jumlahnya ribuan per tahun, jadi tidak ikut snapshot situs utama.
- * Format dan nomor terakhir ada di Script property NOMOR_ATUR: { format: {sk, lain}, akhir: {'kode|tahun': n}, keluar: {'kode|tahun': n} }.
+ * Surat masuk dicatat di sheet 'surat_masuk' dengan nomor agenda otomatis, satu urutan per tahun terima.
+ * Format dan nomor terakhir ada di Script property NOMOR_ATUR: { format: {sk, lain}, akhir: {'kode|tahun': n}, keluar: {'kode|tahun': n}, masuk: {tahun: n} }.
  */
 
 var NOMOR_FORMAT = { sk: 'WP.11.PAS.2/{urut}/{kode}/{tahun}', lain: 'WP.11.PAS.2/{kode}/{urut}' };
 var NOMOR_KODE = /^[A-Z]{2}(\.\d{2}){1,3}$/;
 var NOMOR_KOLOM = ['id', 'tanggal', 'kode', 'urut', 'nomor', 'alamat', 'perihal', 'keterangan', 'dibuat'];
+var MASUK_KOLOM = ['id', 'diterima', 'agenda', 'nomor', 'tanggal', 'asal', 'perihal', 'dibuat'];
 var NOMOR_BARU = '2027'; // mulai tahun ini semua kode dimulai dari 1. Tahun sebelumnya memakai buku lama, jadi nomor terakhirnya wajib diisi dulu.
 
 function nomorSalah_(m) { return { error: { code: 'invalid_argument', message: m } }; }
 
 function penomoran_(op, a, role) {
   a = a || {};
-  if (role !== 'editor' && (role !== 'viewer' || op !== 'nomorlist')) return { error: { code: 'not_granted', message: 'Kode ini tidak bisa mengambil atau mengubah nomor surat.' } };
+  if (role !== 'editor' && (role !== 'viewer' || op !== 'nomorlist' && op !== 'nomormasuklist')) return { error: { code: 'not_granted', message: 'Kode ini tidak bisa mengambil atau mengubah nomor surat.' } };
   if (op === 'nomorlist') return nomorList_(a);
-  var f = { nomorbuat: nomorBuat_, nomoratur: nomorAtur_, nomorubah: nomorUbah_, nomorhapus: nomorHapus_ }[op];
+  if (op === 'nomormasuklist') return masukList_(a);
+  var f = { nomorbuat: nomorBuat_, nomoratur: nomorAtur_, nomorubah: nomorUbah_, nomorhapus: nomorHapus_, nomormasukbuat: masukBuat_, nomormasukubah: masukUbah_, nomormasukhapus: masukHapus_ }[op];
   if (!f) return nomorSalah_('Operasi tidak dikenal.');
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -35,12 +38,14 @@ function penomoran_(op, a, role) {
   } finally { lock.releaseLock(); }
 }
 
-function nomorSheet_() {
-  var ss = SpreadsheetApp.openById(prop_('SHEET_ID')), sh = ss.getSheetByName('surat_keluar');
-  if (!sh) { sh = ss.insertSheet('surat_keluar'); sh.appendRow(NOMOR_KOLOM); sh.setFrozenRows(1); }
+function nomorBuka_(nama, kolom) {
+  var ss = SpreadsheetApp.openById(prop_('SHEET_ID')), sh = ss.getSheetByName(nama);
+  if (!sh) { sh = ss.insertSheet(nama); sh.appendRow(kolom); sh.setFrozenRows(1); }
   return sh;
 }
-function nomorBacaAtur_() { var o = JSON.parse(prop_('NOMOR_ATUR') || '{}'); return { format: o.format || {}, akhir: o.akhir || {}, keluar: o.keluar || {} }; }
+function nomorSheet_() { return nomorBuka_('surat_keluar', NOMOR_KOLOM); }
+function masukSheet_() { return nomorBuka_('surat_masuk', MASUK_KOLOM); }
+function nomorBacaAtur_() { var o = JSON.parse(prop_('NOMOR_ATUR') || '{}'); return { format: o.format || {}, akhir: o.akhir || {}, keluar: o.keluar || {}, masuk: o.masuk || {} }; }
 function nomorTulisAtur_(o) { PropertiesService.getScriptProperties().setProperty('NOMOR_ATUR', JSON.stringify(o)); }
 function nomorObj_(r) { return { id: kunci_(r[0]), tgl: kunci_(r[1]), kode: String(r[2]), urut: Number(r[3]), nomor: String(r[4]), alamat: String(r[5]), ket: String(r[6]), cat: String(r[7]), at: String(r[8]) }; }
 function nomorTeks_(v, maks) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, maks); }
@@ -140,6 +145,66 @@ function nomorUbah_(a) {
 
 function nomorHapus_(a) {
   var sh = nomorSheet_(), row = nomorCari_(sh, String(a.id || ''));
+  if (row > 0) sh.deleteRow(row);
+  return { ok: true };
+}
+
+/* ---------- surat masuk ---------- */
+function masukObj_(r) { return { id: kunci_(r[0]), terima: kunci_(r[1]), agenda: Number(r[2]), nomor: String(r[3]), tgl: kunci_(r[4]), asal: String(r[5]), ket: String(r[6]), at: String(r[7]) }; }
+function masukIsi_(a) {
+  var x = { nomor: nomorTeks_(a.nomor, 200), tgl: String(a.tgl || ''), asal: nomorTeks_(a.asal, 200), ket: nomorTeks_(a.ket, 500) };
+  if (!x.asal) return nomorSalah_('Asal surat masih kosong.');
+  if (!x.ket) return nomorSalah_('Perihal surat masih kosong.');
+  if (x.tgl && !/^20\d{2}-\d{2}-\d{2}$/.test(x.tgl)) return nomorSalah_('Tanggal surat tidak valid.');
+  return x;
+}
+function masukTulis_(sh, row, x) {
+  var rg = sh.getRange(row, 1, 1, MASUK_KOLOM.length);
+  rg.setNumberFormat('@');
+  rg.setValues([[x.id, x.terima, String(x.agenda), x.nomor, x.tgl, x.asal, x.ket, x.at]]);
+}
+
+/* args: { q }. Paling banyak 300 surat terbaru; total tetap dihitung semua. */
+function masukList_(a) {
+  var sh = masukSheet_(), last = sh.getLastRow(), v = last < 2 ? [] : sh.getRange(2, 1, last - 1, MASUK_KOLOM.length).getValues();
+  var q = nomorTeks_(a.q, 100).toLowerCase(), cocok = [], total = 0;
+  for (var i = v.length - 1; i >= 0; i--) {
+    var x = masukObj_(v[i]);
+    if (q && (x.ket + ' ' + x.nomor + ' ' + x.asal).toLowerCase().indexOf(q) < 0) continue;
+    total++;
+    if (cocok.length < 300) cocok.push(x);
+  }
+  return { ok: true, surat: cocok, total: total, semua: v.length };
+}
+
+/* args: { id, terima, nomor, tgl, asal, ket }. Aman diulang: id yang sudah tercatat dikembalikan apa adanya. */
+function masukBuat_(a) {
+  var id = String(a.id || ''), terima = String(a.terima || ''), x = masukIsi_(a);
+  if (x.error) return x;
+  if (!NAMA_OK.test(id)) return nomorSalah_('Id surat tidak valid.');
+  if (!/^20\d{2}-\d{2}-\d{2}$/.test(terima)) return nomorSalah_('Tanggal terima tidak valid.');
+  var sh = masukSheet_(), row = nomorCari_(sh, id), tahun = terima.slice(0, 4), o = nomorBacaAtur_();
+  if (row > 0) return { ok: true, agenda: masukObj_(sh.getRange(row, 1, 1, MASUK_KOLOM.length).getValues()[0]).agenda };
+  x.id = id; x.terima = terima; x.at = new Date().toISOString();
+  x.agenda = o.masuk[tahun] = (o.masuk[tahun] || 0) + 1;
+  nomorTulisAtur_(o);
+  masukTulis_(sh, sh.getLastRow() + 1, x);
+  return { ok: true, agenda: x.agenda };
+}
+
+/* args: { id, nomor, tgl, asal, ket }. Nomor agenda dan tanggal terima tidak bisa diubah. */
+function masukUbah_(a) {
+  var sh = masukSheet_(), row = nomorCari_(sh, String(a.id || '')), x = masukIsi_(a);
+  if (row < 0) return nomorSalah_('Surat tidak ditemukan.');
+  if (x.error) return x;
+  var lama = masukObj_(sh.getRange(row, 1, 1, MASUK_KOLOM.length).getValues()[0]);
+  x.id = lama.id; x.terima = lama.terima; x.agenda = lama.agenda; x.at = lama.at;
+  masukTulis_(sh, row, x);
+  return { ok: true };
+}
+
+function masukHapus_(a) {
+  var sh = masukSheet_(), row = nomorCari_(sh, String(a.id || ''));
   if (row > 0) sh.deleteRow(row);
   return { ok: true };
 }
