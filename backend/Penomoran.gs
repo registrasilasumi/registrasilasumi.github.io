@@ -17,7 +17,7 @@ var NOMOR_FORMAT = { sk: 'WP.11.PAS.2/{urut}/{kode}/{tahun}', lain: 'WP.11.PAS.2
 var NOMOR_KODE = /^[A-Z]{2}(\.\d{2}){1,3}$/;
 var NOMOR_KOLOM = ['id', 'tanggal', 'kode', 'urut', 'nomor', 'alamat', 'perihal', 'keterangan', 'dibuat'];
 var MASUK_KOLOM = ['id', 'diterima', 'agenda', 'nomor', 'tanggal', 'asal', 'perihal', 'dibuat'];
-var NOMOR_BARU = '2027'; // mulai tahun ini semua kode dimulai dari 1. Tahun sebelumnya memakai buku lama, jadi nomor terakhirnya wajib diisi dulu.
+var NOMOR_BARU = '2026'; // mulai tahun ini semua kode dimulai dari 1, kecuali nomor terakhirnya diisi. Tahun sebelumnya wajib diisi dulu.
 
 function nomorSalah_(m) { return { error: { code: 'invalid_argument', message: m } }; }
 
