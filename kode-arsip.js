@@ -1,4 +1,4 @@
-/* Kode klasifikasi arsip untuk penomoran surat: arsip fasilitatif dan pemasyarakatan.
+/* Kode klasifikasi arsip untuk penomoran surat: arsip fasilitatif, pemasyarakatan, SDM, dan kebijakan (tanpa keimigrasian).
    Sumber: Permen Imigrasi dan Pemasyarakatan Nomor 8 Tahun 2026, lampiran Kode Klasifikasi Arsip. */
 window.KODE_ARSIP = {
   "PR.01.01": "Rencana pembangunan jangka panjang",
@@ -10,6 +10,7 @@ window.KODE_ARSIP = {
   "PR.01.07": "Rencana kerja dan anggaran",
   "PR.02.01": "Evaluasi dan Kinerja Kementerian",
   "PR.02.02": "Evaluasi dan Kinerja Satuan Kerja",
+  "PR.03": "Laporan Akuntabilitas Kinerja Instansi Pemerintah",
   "PR.04.01": "Laporan Tetap Periodik",
   "PR.04.02": "Laporan Tahunan",
   "PR.04.03": "Laporan Insidentil",
@@ -49,6 +50,7 @@ window.KODE_ARSIP = {
   "OT.03.01": "Penilaian Mandiri Pelaksanaan Reformasi Birokrasi",
   "OT.03.02": "Zona Integritas",
   "OT.03.03": "Evaluasi Reformasi Birokrasi",
+  "OT.04": "Instruksi Menteri",
   "SA.01.01": "Inventarisasi Jabatan/Peta Jabatan",
   "SA.01.02": "Evaluasi Jabatan",
   "SA.01.03": "Usulan Formasi",
@@ -101,6 +103,11 @@ window.KODE_ARSIP = {
   "SA.11.04": "Pemberhentian karena Hilang",
   "SA.11.05": "Pemberhentian Sementara",
   "SA.11.06": "Pensiun Janda/Duda dan Anak",
+  "SA.12": "Berkas Perseorangan Pegawai Negeri Sipil",
+  "SA.13": "Berkas Perseorangan Pegawai Pemerintah Dengan Perjanjian Kerja",
+  "SA.14": "Berkas Perseorangan Menteri, Wakil Menteri Dan Pejabat Negara Lainnya",
+  "SA.15": "Berkas Perseorangan Pimpinan Tinggi Madya",
+  "SA.16": "Berkas Perseorangan Aparatur Sipil Negara yang Secara Individual Ditentukan oleh Menteri Berjasa atau Terlibat Peristiwa Berskala Nasional",
   "SA.17.01": "Korps Pegawai Republik Indonesia",
   "SA.17.02": "Dharma Wanita",
   "SA.17.03": "Koperasi",
@@ -145,6 +152,11 @@ window.KODE_ARSIP = {
   "KS.01.02": "Lembaga Pemerintah",
   "KS.01.03": "Organisasi Kemasyarakatan/Lembaga Swasta",
   "KS.01.04": "Perguruan Tinggi/Sekolah",
+  "KS.02": "Nota Kesepahaman/Nota Kesepakatan/Memorandum Of Understanding/Kontrak/Perjanjian Kerja Sama Dalam Negeri dan Luar Negeri",
+  "KS.03": "Permintaan dan Pengelolaan Data Kerja Sama",
+  "KS.04": "Audiensi/Kunjungan",
+  "KS.05": "Pemantauan dan Evaluasi",
+  "KS.06": "Administrasi Kerja Sama",
   "HK.01.01": "Penyusunan Rencana Pembentukan Peraturan Perundang-undangan",
   "HK.01.02": "Instrumen Hukum yang Bersifat Nasional",
   "HK.01.03": "Instrumen Hukum yang Bersifat Internal",
@@ -155,6 +167,7 @@ window.KODE_ARSIP = {
   "HK.02.05": "Layanan Aspirasi dan Pengaduan Online Rakyat",
   "HK.02.06": "Sistem Informasi Pelayanan Publik",
   "HK.02.07": "Telaah Hukum",
+  "HK.03": "Sosialisasi/Penyuluhan dan Pembinaan Hukum",
   "UM.01.01": "Penciptaan Arsip",
   "UM.01.02": "Layanan Penggunaan Arsip",
   "UM.01.03": "Pemberkasan Arsip",
@@ -214,6 +227,7 @@ window.KODE_ARSIP = {
   "PW.04.01": "Tindak Lanjut Hasil Audit Kinerja",
   "PW.04.02": "Tindak Lanjut Hasil Audit Khusus",
   "PW.04.03": "Tindak Lanjut Badan Pengawasan Keuangan dan Pembangunan Republik Indonesia, Badan Pemeriksa Keuangan Republik Indonesia, dan Inspektorat Jenderal",
+  "PW.05": "Reviu",
   "PW.06.01": "Whistle Blowing System",
   "PW.06.02": "Gratifikasi",
   "PW.06.03": "Pengaduan Tertulis (sms gateway, po box, dan surat elektronik)",
@@ -227,6 +241,7 @@ window.KODE_ARSIP = {
   "TI.01.03": "Pengembangan Aplikasi",
   "TI.01.04": "Pengembangan Database, Situs Internet, dan Surat Elektronik",
   "TI.02.01": "Kuesioner, Data Pendukung, dan Analisis",
+  "TI.03": "Pengamanan Jaringan",
   "TI.04.01": "Pedoman Standarisasi Teknologi dan Informasi",
   "TI.04.02": "Implementasi Aplikasi",
   "TI.04.03": "Implementasi Situs Internet, Portal Internet, dan Surat Elektronik",
@@ -251,6 +266,7 @@ window.KODE_ARSIP = {
   "TI.08.01": "Dokumentasi/Liputan Kegiatan Kedinasan Menteri/wakil Menteri dalam Berbagai Media",
   "TI.08.02": "Dokumentasi/Liputan Kegiatan Kedinasan Pejabat Tinggi Madya ke bawah dalam Berbagai Media",
   "TI.08.03": "Rekapitulasi Pemberitaan",
+  "PK.01": "Perumusan Kebijakan dan Standardisasi Pemasyarakatan",
   "PK.02.01": "Registrasi Tahanan dan Anak",
   "PK.02.02": "Registrasi Narapidana dan Anak Binaan",
   "PK.02.03": "Registrasi Klien Pemasyarakatan",
@@ -287,5 +303,107 @@ window.KODE_ARSIP = {
   "PK.10.01": "Pencegahan dan Pengendalian",
   "PK.10.02": "Fasilitasi Advokasi dan Investigasi Internal",
   "PK.11.01": "Pengelolaan Data Dan Informasi",
-  "PK.11.02": "Pengelolaan Data dan Informasi Narapidana Tindak Pidana yang Mengancam Keamanan Negara, Tahanan Politik, Perdagangan Manusia, Terorisme, Korupsi, Tindak Pidana Kejahatan Hak Asasi Manusia Berat, dan Tindak Pidana dengan Putusan Hukuman Mati"
+  "PK.11.02": "Pengelolaan Data dan Informasi Narapidana Tindak Pidana yang Mengancam Keamanan Negara, Tahanan Politik, Perdagangan Manusia, Terorisme, Korupsi, Tindak Pidana Kejahatan Hak Asasi Manusia Berat, dan Tindak Pidana dengan Putusan Hukuman Mati",
+  "SM.01.01": "Standar Kompetensi",
+  "SM.01.02": "Program Pelatihan",
+  "SM.02.01": "Perencanaan Program Pengembangan Kompetensi",
+  "SM.02.02": "Penyelenggaraan Program Pengembangan Kompetensi (pendidikan dan pelatihan, bimbingan teknis)",
+  "SM.02.03": "Evaluasi dan Pelaporan Program Pengembangan Kompetensi",
+  "SM.02.04": "Penjaminan Mutu Program Pengembangan Kompetensi (akreditasi, sertifikasi)",
+  "SM.02.05": "Pangkalan Data Peserta Pengembangan Kompetensi",
+  "SM.03.01": "Perencanaan Program Penilaian Kompetensi",
+  "SM.03.02": "Pelaksanaan Program Penilaian Kompetensi",
+  "SM.03.03": "Evaluasi dan Pelaporan Program Penilaian Kompetensi",
+  "SM.03.04": "Penjaminan Mutu Program Penilaian Kompetensi",
+  "SM.03.05": "Pangkalan Data Penilaian Kompetensi",
+  "PS.01.01": "Agenda Setting",
+  "PS.01.02": "Formulasi Kebijakan",
+  "PS.01.03": "Implementasi Kebijakan",
+  "PS.01.04": "Evaluasi Kebijakan",
+  "PS.02.01": "Penggalian Data Survei",
+  "PS.02.02": "Pelaporan dan Evaluasi"
 };
+
+/* Saran kode dari perihal surat. Patokannya uraian kode di Permen Imipas Nomor 8 Tahun 2026; urutan menentukan, yang lebih khusus di atas.
+   Bila buku Surat Keluar 2026 memakai kode lain, kode itu muncul sebagai saran berikutnya. */
+window.saranKode = (function () {
+  var ATURAN = [
+    ['PK.02.06', /\bBON\b|PEMINJAMAN (WBP|NARAPIDANA|WARGA|ANAK BINAAN)/],
+    ['PK.05.04', /PENGELUARAN TAHANAN/],
+    ['PK.06.04', /^(BA|BERITA ACARA|SK|SURAT KEPUTUSAN) PENGELUARAN(?!.*(ARSIP|BARANG))/],
+    ['PK.02.04', /PENITIPAN|TITIPAN/],
+    ['UM.01.10', /(PENGHAPUSAN|PEMUSNAHAN) ARSIP/],
+    ['OT.02.02', /^SOP\b|STANDAR OPERASIONAL/],
+    ['UM.04.06', /\bBANPO?L?\b|BANTUAN PENGAMANAN/],
+    ['UM.01.05', /JADWAL.* ARSIP/],
+    ['UM.04.02', /JADWAL (PIKET|JAGA|PENJAGAAN|PENGAMANAN)(?!.*ARSIP)/],
+    ['PK.07.01', /LITMAS|PENELITIAN KEMASYARAKATAN/],
+    ['PK.06.05', /\bTPP\b|TIM PENGAMAT/],
+    ['PK.06.03', /(USULAN|PEMBERITAHUAN).*\b(INTEGRASI|PB|CB|CMB|PEMBEBASAN|CUTI (BERSYARAT|MENJELANG)|ASIMILASI)\b/],
+    ['PK.06.05', /USULAN (INTEGRASI|PB|CB|CMB|PEMBEBASAN)/],
+    ['PK.02.02', /^(BA|BERITA ACARA) (PENGEL|BON|SIDANG)|PENITIPAN|PENJEMPUTAN|PE?N?GHADAPAN (SIDANG|PK)|^SK (SIDANG|PK\b)|SURAT LEPAS|SUBSIDER|MENJALANI? (PIDANA|HUKUMAN|B ?I)|^SUKET (PB|PK)\b|REMISI|KETERANGAN (TERPIDANA|STATUS)|SURAT PENGANTAR PK/],
+    ['PK.06.03', /PERBAIKAN SURAT KEPUTUSAN|RENCANA PEMBERIAN|(LAPORAN|REKAP\S*).* INTEGRASI/],
+    ['PB.02.01', /^(BAST|BERITA ACARA|PESANAN).*(BARANG|BAHAN|ALAT|BMN|MEJA|PENGADAAN|PEMBAYARAN)/],
+    ['PK.04.02', /PEMINDAHAN|MUTASI (WBP|NARAPIDANA|WARGA)/],
+    ['PK.06.04', /^SK ILB|^BASTP?|^BAP\b|^SP( PENGAWALAN| ILB| BEROBAT| SIDANG| ASIMILASI|$)|SERAH TERIMA (NARAPIDANA|WBP)|PEMBERITAHUAN.*(PB|PEMBEBASAN|CUTI|CB|CMB|ASIMILASI)|IZIN LUAR BIASA/],
+    ['PK.08.01', /(SURAT KETERANGAN|SUKET) (SEHAT|KESEHATAN)/],
+    ['PK.08.03', /TEST? URINE?|PEMERIKSAAN URINE|\bTB\b|\bTBC\b/],
+    ['PK.08.02', /RUJUKAN|BEROBAT|\bMCU\b|PERAWATAN|KESEHATAN GRATIS|^(SK|I[ZJ]IN)( KE .*)?$/],
+    ['PK.06.02', /PENGAJUAN PREMI|TAMPING|SEBAGAI PEKERJA/],
+    ['PK.06.01', /WALI PEMASYARAKATAN/],
+    ['UM.04.04', /LAP\S* RAZIA/],
+    ['PK.09.02', /LAP\S* PENGGELEDAHAN|PENGAMANAN BULAN/],
+    ['PW.06.02', /GRATIFIKASI/],
+    ['PK.10.01', /PENGAWASAN INTERNAL/],
+    ['SA.04.02', /\bPL[HT]\b|PELAKSANA (HARIAN|TUGAS)/],
+    ['SA.04.04', /\bKGB\b|KENAIKAN GAJI/],
+    ['SA.04.05', /KENAIKAN PANGKAT/],
+    ['SA.07.03', /(HUKDIS|HUKUMAN DISIPLIN).* BERAT/],
+    ['SA.07.02', /(HUKDIS|HUKUMAN DISIPLIN).* SEDANG/],
+    ['SA.07.01', /HUKDIS|HUKUMAN DISIPLIN/],
+    ['OT.02.03', /URAIAN (TUGAS|JABATAN)/],
+    ['SA.08.05', /ABSENSI|DAFTAR HADIR/],
+    ['SA.09.08', /LHKPN|LHKASN|LAPORAN (HARTA )?KEKAYAAN/],
+    ['SA.11.02', /PENSIUN/],
+    ['SA.09.04', /\bCUTI (TAHUNAN|SAKIT|BESAR|MELAHIRKAN|PEGAWAI|ALASAN)/],
+    ['SA.05.03', /SERTIFIKAT|REWARD|PENGHARGAAN/],
+    ['UM.02.07', /PERJALANAN DINAS/],
+    ['SA.04.01', /SPMT|SURAT (PERINTAH|TUGAS|PEMANGGILAN|PENGHADAPAN)|ALIH TUGAS|MUTASI INTERNAL/],
+    ['UM.03.01', /UPACARA/],
+    ['UM.05.01', /ROHANIAWAN|CERAMAH|KEAGAMAAN|QURBAN|ZAKAT|\bIDUL\b/],
+    ['PW.06.04', /PENGADUAN/],
+    ['PB.03.05', /RUMAH (DINAS|NEGARA)/],
+    ['PB.02.09', /KONSTRUKSI|(PEMBANGUNAN|RENOVASI|REHAB\S*) .*(GEDUNG|BANGUNAN|BLOK)/],
+    ['PB.02.02', /PENGADAAN|PENAWARAN|DOKUMEN PEMILIHAN|ANGGARAN KEBUTUHAN|PERMINTAAN .*(KABEL|LAMPU|BMN)/],
+    ['PB.05.04', /PENGHAPUSAN|PEMUSNAHAN/],
+    ['KU.01.02', /REVISI ANGGARAN|KUASA PENGGUNA/],
+    ['KS.02', /PERJANJIAN KERJA ?SAMA|NOTA KESEPA(HAMAN|KATAN)|\b(PKS|MOU)\b/],
+    ['KS.04', /AUDIENSI|STUDI (BANDING|TIRU)|KUNJUNGAN (KERJA|INDUSTRI|MAHASISWA)/],
+    ['PR.03', /AKUNTABILITAS KINERJA|\b(LAKIP|LKJIP)\b/],
+    ['PR.04.02', /LAPORAN TAHUNAN/],
+    ['PR.04.01', /^LAP/]
+  ];
+  var UMUM = /^(DAN|ATAU|UNTUK|YANG|DENGAN|DARI|SURAT|KEPADA|TENTANG|PERMOHONAN|LAPORAN|BULAN|TAHUN|LAPAS|KELAS|SUKAMISKIN)$/;
+  // Nama orang dan angka dibuang: "SK berobat an X ke RS Y" dibaca "SK BEROBAT"
+  function inti(p) {
+    return String(p || '').toUpperCase().replace(/\s+/g, ' ').trim()
+      .replace(/\s(A\.? ?N\.?|ATAS NAMA)[\s.:].*$/, '').replace(/[^A-Z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  /* riwayat: [{ ket, kode }] surat yang sudah tercatat. Hasil: paling banyak tiga kode, yang paling cocok di depan. */
+  return function (perihal, riwayat) {
+    var t = inti(perihal), out = [], hit = {};
+    if (t.length < 2) return out;
+    function tambah(k) { if (out.indexOf(k) < 0) out.push(k); }
+    (riwayat || []).forEach(function (r) { if (inti(r.ket) === t) hit[r.kode] = (hit[r.kode] || 0) + 1; });
+    Object.keys(hit).sort(function (a, b) { return hit[b] - hit[a]; }).slice(0, 1).forEach(tambah);
+    ATURAN.forEach(function (a) { if (a[1].test(t)) tambah(a[0]); });
+    if (out.length < 3) {
+      var kata = t.split(' ').filter(function (w) { return w.length > 3 && !UMUM.test(w); });
+      Object.keys(window.KODE_ARSIP).map(function (k) {
+        var n = ' ' + window.KODE_ARSIP[k].toUpperCase().replace(/[^A-Z]+/g, ' ') + ' ';
+        return [k, kata.filter(function (w) { return n.indexOf(' ' + w + ' ') >= 0; }).length / Math.sqrt(n.split(' ').length)];
+      }).filter(function (x) { return x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3).forEach(function (x) { tambah(x[0]); });
+    }
+    return out.slice(0, 3);
+  };
+})();

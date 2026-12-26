@@ -152,8 +152,16 @@ textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:12px}
 .nomor .nf>span:first-child{display:block;font-size:12px;color:var(--ink2);margin-bottom:3px}
 .nomor .nfmt .nf{flex:1 1 260px}.nomor .nfmt input{width:100%}
 .nomor .ngab{display:flex;gap:6px}.nomor .ngab input{width:260px;min-width:0}
+button.npil{display:block;width:100%;margin:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:22px 20px}
+button.npil:hover{border-color:var(--accent)}button.npil b{display:block;font-size:18px;font-weight:500;margin-bottom:4px}button.npil span{color:var(--ink2)}
+.nomor.npilih{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.nomor .nkembali{align-items:center;margin-bottom:12px}
+.nomor #nom-alamat{width:100%;max-width:420px}
 .nomor textarea{min-height:76px;font-family:inherit;font-size:13px}
-.nomor .nprev{font-family:var(--mono);font-size:12px;white-space:pre-wrap;margin:6px 0 0;padding:10px 12px;background:var(--bg);border-radius:6px;max-height:240px;overflow:auto}
+.nomor .nlist{border-top:1px solid var(--line)}.nomor .nlist>.faint{padding-top:10px}
+.nomor .nitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.nomor .nket{overflow-wrap:anywhere}.nomor .nkode{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.nomor .nkd{width:120px;font-family:var(--mono);text-transform:uppercase}.nomor .nsar{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:640px){.nomor .nitem{grid-template-columns:minmax(0,1fr)}.nomor .nkode{justify-content:flex-start}}
 .nomor .nact{margin:10px 0 12px}.nomor .card>.nact:last-child{margin-bottom:0}
 .nomor .ninp{width:100%;min-width:150px}.nomor .nno{white-space:normal;overflow-wrap:anywhere}
 .nomor td.ns{text-align:left}
@@ -665,7 +673,7 @@ window.PEMBACA_URL = 'https://claude.ai/artifact/CVCErEk8gzB9wXBQWebYny';
     };
   }
   /* Penomoran surat: nomor urut dibuat di server (Penomoran.gs) di dalam kunci, bukan di browser. */
-  Store.nomor = async function (op, args) { var r = await rpc(op, args); await refresh().catch(function () { /* nomor sudah tersimpan, tampilan menyusul saat polling */ }); return r; };
+  Store.nomor = function (op, args) { return rpc(op, args); };
   Store.db = {
     doc: function (path) {
       var i = path.indexOf('/');
@@ -713,9 +721,10 @@ window.PEMBACA_URL = 'https://claude.ai/artifact/CVCErEk8gzB9wXBQWebYny';
 (function () {
   'use strict';
   var P = window.P;
-  var S = { master: [], nchunks: 0, meta: null, events: [], masuk: [], mutasi: [], nomor: [], nomorAtur: null, lap: [], loaded: {}, canWrite: true, db: null, sample: null, err: '' };
+  var S = { master: [], nchunks: 0, meta: null, events: [], masuk: [], mutasi: [], lap: [], loaded: {}, canWrite: true, db: null, sample: null, err: '' };
   var ui = { tab: 'beranda', q: '', fb: '', fg: '', fj: '', page: 1, bulan: '', bket: '', lapTgl: '', open: '', up: {}, redit: '', rdraft: {}, sdraft: {}, rfull: {}, rq: '' };
-  var TABS = [['beranda', 'Beranda'], ['agenda', 'Agenda'], ['sidang', 'Sidang'], ['periksa', 'Pemeriksaan'], ['bebas', 'Bebas'], ['masuk', 'WBP Baru'], ['penghuni', 'Penghuni'], ['keluar', 'WBP di Luar'], ['mutasi', 'Rencana Mutasi'], ['laporan', 'Laporan'], ['daftar', 'Pendaftaran'], ['kirim', 'Kirim Laporan'], ['unggah', 'Unggah']];
+  /* Tab Pendaftaran kunjungan disembunyikan sementara. Untuk menampilkan lagi: tambahkan ['daftar', 'Pendaftaran'] setelah 'laporan' di TABS. */
+  var TABS = [['beranda', 'Beranda'], ['agenda', 'Agenda'], ['sidang', 'Sidang'], ['periksa', 'Pemeriksaan'], ['bebas', 'Bebas'], ['masuk', 'WBP Baru'], ['penghuni', 'Penghuni'], ['keluar', 'WBP di Luar'], ['mutasi', 'Rencana Mutasi'], ['laporan', 'Laporan'], ['kirim', 'Kirim Laporan'], ['unggah', 'Unggah']];
   var $view = document.getElementById('view');
 
   function h(tag, a) {
@@ -832,11 +841,6 @@ window.PEMBACA_URL = 'https://claude.ai/artifact/CVCErEk8gzB9wXBQWebYny';
       S.mutasi = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data() || {}); });
       if (ui.tab === 'mutasi') render();
     }, function () { /* koleksi belum ada: abaikan */ });
-    S.db.collection('nomor').onSnapshot(function (s) {
-      S.nomor = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data() || {}); });
-      if (ui.tab === 'nomor') render();
-    }, function () { /* koleksi belum ada: abaikan */ });
-    S.db.doc('nomoratur/atur').onSnapshot(function (d) { S.nomorAtur = d.exists ? d.data() : null; if (ui.tab === 'nomor') render(); }, function () { /* belum diatur: abaikan */ });
     S.db.collection('laporan').orderBy('tgl', 'desc').limit(400).onSnapshot(function (s) {
       S.lap = s.docs.map(function (d) { return d.data(); });
       fin('lap');
@@ -875,8 +879,8 @@ window.PEMBACA_URL = 'https://claude.ai/artifact/CVCErEk8gzB9wXBQWebYny';
     bnav();
   }
   /* HP: menu utama di bawah layar. Isinya 4 tab utama + Menu untuk sisanya */
-  var BOTTOM = ['beranda', 'penghuni', 'unggah', 'laporan', 'daftar'];
-  var IKON = { beranda: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z', penghuni: 'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 20v-2a4 4 0 0 0-3-3.9M16 3.1a3.5 3.5 0 0 1 0 6.8', unggah: 'M12 16V4M7 9l5-5 5 5M4 20h16', laporan: 'M4 20V10M10 20V4M16 20v-7M22 20H2', daftar: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4', menu: 'M4 6h16M4 12h16M4 18h16' };
+  var BOTTOM = ['beranda', 'penghuni', 'unggah', 'laporan', 'nomor'];
+  var IKON = { beranda: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z', penghuni: 'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 20v-2a4 4 0 0 0-3-3.9M16 3.1a3.5 3.5 0 0 1 0 6.8', unggah: 'M12 16V4M7 9l5-5 5 5M4 20h16', laporan: 'M4 20V10M10 20V4M16 20v-7M22 20H2', nomor: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4', menu: 'M4 6h16M4 12h16M4 18h16' };
   function ikon(k) { var sp = document.createElement('span'); sp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IKON[k] + '"></path></svg>'; return sp.firstChild; }
   function bnav() {
     var bar = document.getElementById('bnav'), sheet = document.getElementById('bmenu');
@@ -2731,177 +2735,254 @@ function bukaLepas(e) {
   }
 
   /* ---------- Administrasi Penomoran Surat ----------
-     Nomor urut dibuat server (backend/Penomoran.gs), per kode surat per tahun. Koleksi 'nomor': satu dokumen per surat
-     { tgl, tahun, kode, urut, nomor, jenis, ket, at, u }. Pengaturan di 'nomoratur/atur': { format: {sk, lain}, akhir: {'kode|tahun': n} }. */
-  TABS.push(['nomor', 'Administrasi Penomoran Surat']);
-  var PAKET = {
-    berobat: { l: 'Berobat', tujuan: 'Rumah sakit', baris: [['PK.08.02', 'rujukan berobat an {n}{ke}'], ['PK.08.02', 'SK berobat an {n}{ke}'], ['PK.08.02', 'izin berobat an {n}{ke}']], akhir: [['PK.02.02', 'BA Pengeluaran Berobat an {n}']] },
-    ilb: { l: 'ILB tujuan Jawa Barat', baris: [['PK.02.02', 'BA Pengeluaran ILB an {n}']] },
-    ilbluar: { l: 'ILB luar Jawa Barat', baris: [['PK.02.02', 'BA Pengeluaran ILB an {n}'], ['PK.02.02', 'Penitipan an {n}'], ['PK.02.02', 'Penjemputan an {n}']] },
-    sidang: { l: 'Sidang PK', baris: [['PK.02.02', 'SK Sidang PK an {n}'], ['PK.02.02', 'Penghadapan Sidang PK an {n}'], ['PK.02.02', 'BA Pengeluaran Sidang PK an {n}']] },
-    bon: { l: 'Bon Kejaksaan', baris: [['PK.02.02', 'BA Pengeluaran Bon Kejaksaan an {n}']] },
-    lain: { l: 'Surat lain', baris: [['', '{n}']] }
-  };
+     Nomor urut dibuat server (backend/Penomoran.gs), per kode surat per tahun. Buku nomor dibaca lewat op 'nomorlist',
+     tidak ikut snapshot, karena jumlah suratnya ribuan per tahun. Saran kode ada di kode-arsip.js.
+     Surat masuk punya buku sendiri dengan nomor agenda otomatis (op 'nomormasuk...'). */
+  TABS.push(['nomor', 'Nomor']);
   var NFORMAT = { sk: 'WP.11.PAS.2/{urut}/{kode}/{tahun}', lain: 'WP.11.PAS.2/{kode}/{urut}' }; // sama dengan NOMOR_FORMAT di Penomoran.gs
-  var nom = { paket: 'berobat', nama: '', tujuan: '', kode: '', tgl: '', cari: '', antre: null, sibuk: false, msg: '', kind: '', hasil: null, q: '', bulan: '', fk: '', edit: '', ed: null, atur: null, aturMsg: '', aturKind: '' };
+  // kode: pilihan pengguna per baris perihal, mengalahkan saran. data: jawaban nomorlist terakhir.
+  // hal: '' = halaman pilihan, 'masuk' atau 'keluar'.
+  var nom = { hal: '', teks: '', alamat: '', kode: {}, antre: null, sibuk: false, msg: '', kind: '', hasil: null, q: '', bulan: '', fk: '', edit: '', ed: null, atur: null, aturMsg: '', aturKind: '', data: null, dataErr: '', minta: 0, timer: 0 };
   function drawNom() { if (ui.tab === 'nomor') render(); }
   function barisTeks(t) { return String(t || '').split(/\r?\n/).map(nm).filter(Boolean); }
+  function namaKode(k) { return (window.KODE_ARSIP || {})[k] || ''; }
   function susunNomor() {
-    var p = PAKET[nom.paket], ke = p.tujuan && nm(nom.tujuan) ? ' ke ' + nm(nom.tujuan) : '', names = barisTeks(nom.nama), out = [];
-    function isi(b, n) {
-      var ket = b[1].split('{ke}').join(ke).split('{n}').join(n);
-      out.push({ kode: nom.paket === 'lain' ? nm(nom.kode).toUpperCase() : b[0], jenis: nom.paket, ket: ket, sk: /^SK\b/i.test(ket) });
-    }
-    names.forEach(function (n) { p.baris.forEach(function (b) { isi(b, n); }); });
-    names.forEach(function (n) { (p.akhir || []).forEach(function (b) { isi(b, n); }); });
-    return out;
+    var riwayat = (nom.data && nom.data.surat) || [];
+    return barisTeks(nom.teks).map(function (ket) {
+      var saran = window.saranKode(ket, riwayat), pilih = nom.kode[ket];
+      return { ket: ket, saran: saran, kode: pilih != null ? pilih : saran[0] || '', sk: /^(SK\b|(SURAT )?KEPUTUSAN\b)/i.test(ket) };
+    });
   }
-  function nomorGagal(e) { return e && e.code === 'invalid_argument' && /Operasi tidak dikenal/.test(e.message) ? 'Penomoran otomatis belum dipasang di server.' : errText(e); }
+  async function muatNomor(diam) {
+    var ke = ++nom.minta, d = nom.data;
+    try {
+      var r = await window.Store.nomor('nomorlist', { bulan: nom.bulan, kode: nom.fk, q: nom.q, ver: diam && d ? d.ver : '' });
+      if (ke !== nom.minta || r.sama) return; // jawaban lama untuk saringan yang sudah diganti diabaikan
+      nom.data = r; nom.dataErr = '';
+    } catch (e) { if (ke !== nom.minta || diam && d) return; nom.dataErr = nomorGagal(e); }
+    if (ui.tab === 'nomor' && nom.hal === 'keluar') { if (d && nom.gambar) nom.gambar(); else render(); }
+  }
+  function nomorGagal(e) { return e && e.code === 'invalid_argument' && /Operasi tidak dikenal/.test(e.message) ? 'Penomoran belum dipasang di server.' : errText(e); }
   async function ambilNomor() {
     if (nom.sibuk) return;
     var minta = nom.antre;
     if (!minta) {
-      var id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      minta = { tgl: nom.tgl || today(), items: susunNomor().map(function (r, i) { return Object.assign({ id: id + '-' + ('00' + i).slice(-3) }, r); }) };
+      var id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rows = susunNomor();
+      var kosong = rows.filter(function (r) { return !r.kode; })[0];
+      if (!rows.length || kosong) { nom.msg = kosong ? 'Pilih dulu kode untuk "' + kosong.ket + '".' : 'Isi dulu minimal satu baris.'; nom.kind = 'warn'; return drawNom(); }
+      minta = { tgl: today(), items: rows.map(function (r, i) { return { id: id + '-' + ('00' + i).slice(-3), kode: r.kode, ket: r.ket, alamat: nm(nom.alamat), sk: r.sk }; }) };
     }
-    if (!minta.items.length) { nom.msg = 'Isi dulu minimal satu baris.'; nom.kind = 'warn'; return drawNom(); }
     nom.sibuk = true; nom.msg = ''; nom.hasil = null; drawNom();
     try {
       var r = await window.Store.nomor('nomorbuat', minta);
-      nom.antre = null; nom.nama = ''; nom.tujuan = ''; nom.hasil = r.hasil;
+      nom.antre = null; nom.teks = ''; nom.alamat = ''; nom.kode = {}; nom.hasil = r.hasil;
     } catch (e) {
       // Sambungan putus: nomor mungkin sudah keluar. Permintaan yang sama dikirim ulang dengan id yang sama, jadi tidak menghabiskan nomor baru.
       nom.antre = e && e.code === 'unavailable' ? minta : null;
       nom.msg = nomorGagal(e) + (nom.antre ? ' Tekan Coba lagi, nomornya tidak akan ganda.' : ''); nom.kind = 'bad';
     }
     nom.sibuk = false; drawNom();
+    if (nom.hasil) muatNomor();
   }
-  function akhirNomor(kode, th) { var a = S.nomorAtur && S.nomorAtur.akhir; return a ? a[kode + '|' + th] : undefined; }
   function kartuAtur() {
-    var th = today().slice(0, 4), f = (S.nomorAtur && S.nomorAtur.format) || {}, kodes = { 'PK.02.02': 1, 'PK.08.02': 1 };
-    Object.keys((S.nomorAtur && S.nomorAtur.akhir) || {}).forEach(function (k) { kodes[k.split('|')[0]] = 1; });
-    var belum = !S.nomorAtur, buka = !!nom.atur;
-    var c = h('div', { class: 'card' }, h('h2', { text: 'Pengaturan nomor' }));
-    if (!buka) {
-      add(c, h('div', { class: 'bar2' }, Object.keys(kodes).sort().map(function (k) { var n = akhirNomor(k, th); return h('span', { class: n == null ? 'badge warn' : 'badge', text: k + (n == null ? ' belum diatur' : ' terakhir ' + n) }); }),
-        h('button', { class: 'btn', type: 'button', id: 'nom-atur', text: belum ? 'Isi nomor terakhir' : 'Ubah', onclick: function () { nom.atur = { akhir: {}, sk: f.sk || NFORMAT.sk, lain: f.lain || NFORMAT.lain, kb: '', nb: '' }; nom.aturMsg = ''; drawNom(); } })),
-        nom.aturMsg ? h('div', { class: 'msg ' + nom.aturKind, role: 'status', text: nom.aturMsg }) : null);
+    var th = today().slice(0, 4), D = nom.data, at = D.atur, f = at.format || {}, baru = th >= D.mulai, kodes = baru ? {} : { 'PK.02.02': 1, 'PK.06.04': 1, 'PK.08.02': 1 };
+    Object.keys(at.akhir).forEach(function (k) { if (k.split('|')[1] === th) kodes[k.split('|')[0]] = 1; });
+    kodes = Object.keys(kodes).sort();
+    function akhir(k) { return at.akhir[k + '|' + th]; }
+    function pesan() { return nom.aturMsg ? h('div', { class: 'msg ' + nom.aturKind, role: 'status', text: nom.aturMsg }) : null; }
+    var c = h('div', { class: 'card' }, h('h2', { text: 'Nomor terakhir tahun ' + th }));
+    if (!nom.atur) {
+      add(c, baru ? h('p', { class: 'muted', text: 'Semua kode mulai dari nomor 1 pada tahun ' + th + '.' }) : h('p', { class: 'muted', text: 'Tahun ' + th + ' masih memakai buku lama. Isi nomor terakhir sebuah kode sebelum mengambil nomornya di sini.' }),
+        h('div', { class: 'bar2' }, kodes.map(function (k) { var n = akhir(k); return h('span', { class: n == null ? 'badge warn' : 'badge', text: k + (n == null ? ' belum diisi' : ' terakhir ' + n) }); }),
+          h('button', { class: 'btn', type: 'button', id: 'nom-atur', text: 'Atur', onclick: function () { nom.atur = { akhir: {}, sk: f.sk || NFORMAT.sk, lain: f.lain || NFORMAT.lain, kb: '', nb: '' }; nom.aturMsg = ''; drawNom(); } })), pesan());
       return c;
     }
-    var A = nom.atur;
-    function ti(id, get, set, ph) { var i = h('input', { type: 'text', id: id, value: get(), placeholder: ph || null, disabled: nom.sibuk, oninput: function () { set(i.value); contoh(); } }); return i; }
+    var A = nom.atur, cth = h('div', { class: 'note' });
+    function contoh() { function j(s) { return s.split('{urut}').join('123').split('{kode}').join('UM.01.01').split('{tahun}').join(th); } cth.textContent = 'Contoh hasil: surat keputusan ' + j(A.sk) + ', naskah dinas ' + j(A.lain) + '.'; }
+    function ti(id, v, set, ph) { var i = h('input', { type: 'text', id: id, value: v, placeholder: ph || null, disabled: nom.sibuk, oninput: function () { set(i.value); contoh(); } }); return i; }
     function fl(l, el) { return h('label', { class: 'nf' }, h('span', { text: l }), el); }
-    var cth = h('div', { class: 'note' });
-    function contoh() { function j(s) { return s.split('{urut}').join('123').split('{kode}').join('PK.02.02').split('{tahun}').join(th); } cth.textContent = 'Contoh hasil: SK ' + j(A.sk) + ', surat selain SK ' + j(A.lain) + '.'; }
     contoh();
-    add(c, h('p', { class: 'muted', text: 'Isi nomor terakhir yang sudah dipakai kantor pada tahun ' + th + '. Nomor berikutnya dimulai setelahnya. Bila kantor memakai nomor di luar website, perbarui angkanya di sini.' }),
-      h('div', { class: 'nrow' }, Object.keys(kodes).sort().map(function (k) { return fl(k, ti('na-' + k, function () { var v = A.akhir[k]; if (v == null) v = akhirNomor(k, th); return v == null ? '' : v; }, function (v) { A.akhir[k] = v; })); })),
-      h('div', { class: 'nrow' }, fl('Kode lain (opsional)', ti('na-kb', function () { return A.kb; }, function (v) { A.kb = v; }, 'PK.06.04')), fl('Nomor terakhirnya', ti('na-nb', function () { return A.nb; }, function (v) { A.nb = v; }))),
-      h('div', { class: 'nrow nfmt' }, fl('Format nomor SK', ti('na-sk', function () { return A.sk; }, function (v) { A.sk = v; })), fl('Format nomor surat selain SK', ti('na-lain', function () { return A.lain; }, function (v) { A.lain = v; }))), cth,
-      nom.aturMsg ? h('div', { class: 'msg ' + nom.aturKind, role: 'status', text: nom.aturMsg }) : null,
+    add(c, h('p', { class: 'muted', text: 'Isi nomor terakhir yang sudah dipakai. Nomor berikutnya dimulai setelahnya.' }),
+      h('div', { class: 'nrow' }, kodes.map(function (k) { return fl(k, ti('na-' + k, A.akhir[k] != null ? A.akhir[k] : akhir(k) == null ? '' : akhir(k), function (v) { A.akhir[k] = v; })); })),
+      h('div', { class: 'nrow' }, fl('Kode lain (opsional)', ti('na-kb', A.kb, function (v) { A.kb = v; }, 'UM.01.01')), fl('Nomor terakhirnya', ti('na-nb', A.nb, function (v) { A.nb = v; }))),
+      h('div', { class: 'nrow nfmt' }, fl('Format surat keputusan', ti('na-sk', A.sk, function (v) { A.sk = v; })), fl('Format naskah dinas', ti('na-lain', A.lain, function (v) { A.lain = v; }))), cth, pesan(),
       h('div', { class: 'bar2 nact' }, h('button', { class: 'btn pri', type: 'button', id: 'na-simpan', disabled: nom.sibuk, text: 'Simpan pengaturan', onclick: async function () {
-        var akhir = {}, salah = '';
-        function masuk(k, v) { v = String(v).trim(); if (!/^\d+$/.test(v)) salah = 'Nomor terakhir ' + k + ' harus berupa angka.'; else akhir[k] = Number(v); }
+        var kirim = {}, salah = '';
+        function masuk(k, v) { v = String(v).trim(); if (!/^\d+$/.test(v)) salah = 'Nomor terakhir ' + k + ' harus berupa angka.'; else kirim[k] = Number(v); }
         // hanya kirim yang diubah, supaya nomor yang baru diambil orang lain tidak dimundurkan
-        Object.keys(A.akhir).forEach(function (k) { if (String(A.akhir[k]).trim() !== '' && String(A.akhir[k]).trim() !== String(akhirNomor(k, th))) masuk(k, A.akhir[k]); });
+        Object.keys(A.akhir).forEach(function (k) { var v = String(A.akhir[k]).trim(); if (v !== '' && v !== String(akhir(k))) masuk(k, v); });
         if (nm(A.kb)) masuk(nm(A.kb).toUpperCase(), A.nb);
         if (salah) { nom.aturMsg = salah; nom.aturKind = 'warn'; return drawNom(); }
         nom.sibuk = true; nom.aturMsg = ''; drawNom();
-        try { await window.Store.nomor('nomoratur', { tahun: th, akhir: akhir, format: { sk: A.sk, lain: A.lain } }); nom.atur = null; nom.aturMsg = 'Pengaturan tersimpan.'; nom.aturKind = 'ok'; }
+        try { await window.Store.nomor('nomoratur', { tahun: th, akhir: kirim, format: { sk: A.sk, lain: A.lain } }); nom.atur = null; nom.aturMsg = 'Pengaturan tersimpan.'; nom.aturKind = 'ok'; nom.data = null; await muatNomor(); }
         catch (e) { nom.aturMsg = nomorGagal(e); nom.aturKind = 'bad'; }
         nom.sibuk = false; drawNom();
       } }), h('button', { class: 'btn', type: 'button', disabled: nom.sibuk, text: 'Batal', onclick: function () { nom.atur = null; nom.aturMsg = ''; drawNom(); } })));
     return c;
   }
-  function hapusNomor(x) {
-    if (!wr()) return null;
-    var b = h('button', { class: 'ghost', type: 'button', text: 'Hapus', title: 'Nomor yang dihapus tidak dipakai ulang', 'aria-label': 'Hapus nomor ' + x.nomor }), armed = false, tm;
-    b.addEventListener('click', function () {
-      if (!armed) { armed = true; b.textContent = 'Yakin?'; tm = setTimeout(function () { armed = false; b.textContent = 'Hapus'; }, 3000); return; }
-      clearTimeout(tm);
-      S.db.doc('nomor/' + x.id).delete().catch(function (er) { banner('Gagal menghapus: ' + errText(er), 'bad'); });
-    });
-    return b;
-  }
-  function vNomor() {
-    var root = h('div', { class: 'nomor' }), buku = S.nomor;
+  function kartuAmbil() {
+    var kunci = nom.sibuk || !!nom.antre, daftar = h('div', { class: 'nlist' });
     function fld(l, el) { return h('label', { class: 'nf' }, h('span', { text: l }), el); }
-
-    if (wr()) {
-      var p = PAKET[nom.paket], pre = h('pre', { class: 'nprev' }), jml = h('div', { class: 'faint' }), kunci = nom.sibuk || !!nom.antre;
-      var go1 = h('button', { class: 'btn pri', type: 'button', id: 'nom-ambil', onclick: ambilNomor });
-      var pratinjau = function () {
-        var r = susunNomor(), per = {};
-        r.forEach(function (x) { per[x.kode || 'tanpa kode'] = (per[x.kode || 'tanpa kode'] || 0) + 1; });
-        if (kinfo) { var kk = nm(nom.kode).toUpperCase(); kinfo.textContent = !kk ? 'Pilih kode sesuai Permen Imipas Nomor 8 Tahun 2026.' : (window.KODE_ARSIP || {})[kk] || 'Kode ini tidak ada di daftar Permen Imipas Nomor 8 Tahun 2026. Periksa lagi.'; }
-        pre.textContent = r.map(function (x) { return x.ket; }).join('\n'); pre.hidden = !r.length;
-        jml.textContent = r.length ? r.length + ' surat: ' + Object.keys(per).map(function (k) { return per[k] + ' ' + k; }).join(', ') : 'Daftar surat akan tampil di sini setelah nama diisi.';
-        go1.textContent = nom.sibuk ? 'Mengambil nomor…' : nom.antre ? 'Coba lagi' : r.length ? 'Ambil ' + r.length + ' nomor' : 'Ambil nomor';
-        go1.disabled = nom.sibuk || !r.length && !nom.antre;
-      };
-      var ta = h('textarea', { id: 'nom-nama', rows: 4, disabled: kunci, value: nom.nama, oninput: function () { nom.nama = ta.value; pratinjau(); } });
-      var cari = h('input', { type: 'text', id: 'nom-cari', list: 'dl-nomor', placeholder: 'Ketik nama', disabled: kunci, value: nom.cari, oninput: function () { nom.cari = cari.value; }, onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); tambah(); } } });
-      var tambah = function () {
-        var v = nm(cari.value); if (!v) return;
-        nom.nama = barisTeks(nom.nama).concat(v).join('\n'); ta.value = nom.nama; nom.cari = cari.value = ''; pratinjau(); cari.focus();
-      };
-      var tj = p.tujuan ? h('input', { type: 'text', id: 'nom-tujuan', disabled: kunci, value: nom.tujuan, oninput: function () { nom.tujuan = tj.value; pratinjau(); } }) : null;
-      var kd = nom.paket === 'lain' ? h('input', { type: 'text', id: 'nom-kode', list: 'dl-kode', placeholder: 'Ketik kode atau jenis arsip', disabled: kunci, value: nom.kode, oninput: function () { nom.kode = kd.value; pratinjau(); } }) : null, kinfo = kd ? h('div', { class: 'faint' }) : null;
-      var tg = h('input', { type: 'date', id: 'nom-tgl', disabled: kunci, value: nom.tgl || today(), onchange: function () { nom.tgl = tg.value; } });
-      pratinjau();
-      var hs = null;
-      if (nom.hasil) {
-        var sb = h('button', { class: 'btn', type: 'button', text: 'Salin semua', onclick: function () { salin(nom.hasil.map(function (x) { return x.nomor + ' ' + x.ket; }).join('\n'), sb); } });
-        hs = h('div', { class: 'nhasil', role: 'status' }, h('div', { class: 'msg ok', text: nom.hasil.length + ' nomor sudah keluar dan tercatat di buku nomor.' }),
-          table([{ h: 'Nomor', f: function (x) { return h('span', { class: 'mono nno', text: x.nomor }); } }, { h: 'Surat', f: function (x) { return x.ket; } }], nom.hasil, null, true), h('div', { class: 'bar2 nact' }, sb));
-      }
-      add(root, h('div', { class: 'card' }, h('h2', { text: 'Ambil nomor surat' }),
-        h('div', { class: 'bar2' }, Object.keys(PAKET).map(function (k) { return h('button', { class: 'pill', type: 'button', disabled: kunci, 'aria-pressed': nom.paket === k ? 'true' : 'false', onclick: function () { nom.paket = k; nom.msg = ''; render(); } }, PAKET[k].l); })),
-        h('div', { class: 'nrow' }, fld('Tanggal surat', tg), tj ? fld(p.tujuan, tj) : null, kd ? fld('Kode surat', kd) : null,
-          nom.paket === 'lain' ? null : fld('Cari WBP', h('span', { class: 'ngab' }, cari, h('button', { class: 'btn', type: 'button', disabled: kunci, text: 'Tambah', onclick: tambah })))),
-        kinfo ? [kinfo, h('datalist', { id: 'dl-kode' }, Object.keys(window.KODE_ARSIP || {}).map(function (k) { return h('option', { value: k, text: window.KODE_ARSIP[k] }); }))] : null,
-        h('datalist', { id: 'dl-nomor' }, S.master.map(function (x) { return h('option', { value: nm(x.n) }); })),
-        fld(nom.paket === 'lain' ? 'Perihal surat, satu surat per baris' : 'Nama sesuai SK, satu orang per baris', ta),
-        jml, pre, nom.msg ? h('div', { class: 'msg ' + nom.kind, role: 'status', text: nom.msg }) : null,
-        h('div', { class: 'bar2 nact' }, go1), hs), kartuAtur());
+    function isian(id, k, ph) { var i = h('input', { type: 'text', id: id, placeholder: ph || null, disabled: kunci, value: nom[k], oninput: function () { nom[k] = i.value; } }); return i; }
+    var go1 = h('button', { class: 'btn pri', type: 'button', id: 'nom-ambil', onclick: ambilNomor });
+    function tinjau() {
+      var rows = susunNomor();
+      clear(daftar);
+      rows.forEach(function (r, i) {
+        var arti = h('div', { class: 'faint' }), pil = h('div', { class: 'nsar' });
+        var kd = h('input', { type: 'text', class: 'nkd', id: 'nk-' + i, list: 'dl-kode', value: r.kode, placeholder: 'Kode', disabled: kunci, 'aria-label': 'Kode untuk ' + r.ket, oninput: function () { pakai(kd.value.trim().toUpperCase()); } });
+        function pakai(k) { nom.kode[r.ket] = k; ket(k); }
+        function ket(k) {
+          arti.textContent = !k ? 'Belum ada saran. Pilih kodenya.' : namaKode(k) ? '' : 'Kode ini tidak ada di daftar Permen Imipas Nomor 8 Tahun 2026.';
+          clear(pil);
+          if (r.saran.length > 1 || r.saran[0] && r.saran[0] !== k) r.saran.forEach(function (s) { pil.append(h('button', { type: 'button', class: 'pill', disabled: kunci, title: namaKode(s), 'aria-pressed': s === k ? 'true' : 'false', onclick: function () { kd.value = s; pakai(s); } }, s)); });
+        }
+        ket(r.kode);
+        daftar.append(h('div', { class: 'nitem' }, h('div', { class: 'nket' }, r.ket, arti), h('div', { class: 'nkode' }, kd, pil)));
+      });
+      if (!rows.length) daftar.append(h('div', { class: 'faint', text: 'Saran kode akan tampil di sini setelah perihal diketik.' }));
+      go1.textContent = nom.sibuk ? 'Mengambil nomor…' : nom.antre ? 'Coba lagi' : rows.length ? 'Ambil ' + rows.length + ' nomor' : 'Ambil nomor';
+      go1.disabled = nom.sibuk || !rows.length && !nom.antre;
     }
-
-    var bulan = {}, kodes = {};
-    buku.forEach(function (x) { bulan[(x.tgl || '').slice(0, 7)] = 1; if (x.kode) kodes[x.kode] = 1; });
-    var isi = h('div');
-    function gambarBuku() {
-      var q = nom.q.toLowerCase();
-      var rows = buku.filter(function (x) { return (!nom.bulan || (x.tgl || '').slice(0, 7) === nom.bulan) && (!nom.fk || x.kode === nom.fk) && (!q || (x.ket + ' ' + x.nomor).toLowerCase().indexOf(q) >= 0); })
-        .sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')) || (b.u || 0) - (a.u || 0); });
-      var lim = 200;
-      clear(isi).append(rows.length ? table([
-        { h: 'Tanggal', f: function (x) { return x.id === nom.edit ? inp('tgl', 'date', 'Tanggal surat') : P.tglID(x.tgl); } },
-        { h: 'Nomor', f: function (x) { return h('span', { class: 'mono nno', text: x.nomor }); } },
-        { h: 'Kode', hm: true, f: function (x) { return x.kode ? badge(x.kode) : ''; } },
-        { h: 'Surat', f: function (x) { return x.id === nom.edit ? inp('ket', 'text', 'Perihal surat') : x.ket; } },
-        { h: '', c: 'ns', f: aksi }
-      ], rows.slice(0, lim), null, true) : empty(buku.length ? 'Tidak ada yang cocok' : 'Buku nomor masih kosong', buku.length ? 'Ubah kata pencarian atau saringannya.' : 'Nomor yang sudah diambil akan tampil di sini.'));
-      if (rows.length > lim) isi.append(h('div', { class: 'note', text: 'Menampilkan ' + lim + ' terbaru dari ' + rows.length + '. Pakai pencarian atau bulan untuk mempersempit.' }));
+    var ta = h('textarea', { id: 'nom-teks', rows: 3, disabled: kunci, value: nom.teks, placeholder: 'Contoh: Undangan sidang TPP', oninput: function () { nom.teks = ta.value; tinjau(); } });
+    tinjau();
+    var hs = null;
+    if (nom.hasil) {
+      var sb = h('button', { class: 'btn', type: 'button', text: 'Salin semua', onclick: function () { salin(nom.hasil.map(function (x) { return x.nomor + ' ' + x.ket; }).join('\n'), sb); } });
+      hs = h('div', { class: 'nhasil', role: 'status' }, h('div', { class: 'msg ok', text: nom.hasil.length + ' nomor sudah keluar dan tercatat di buku nomor.' }),
+        table([{ h: 'Nomor', f: function (x) { return h('span', { class: 'mono nno', text: x.nomor }); } }, { h: 'Perihal', f: function (x) { return x.ket; } }], nom.hasil, null, true), h('div', { class: 'bar2 nact' }, sb));
     }
-    function inp(f, type, label) { var i = h('input', { type: type, id: 'ne-' + f, class: 'ninp', value: nom.ed[f] || '', 'aria-label': label, oninput: function () { nom.ed[f] = i.value; } }); return i; }
+    return h('div', { class: 'card' }, h('h2', { text: 'Ambil nomor surat' }),
+      fld('Perihal, satu surat per baris', ta),
+      fld('Alamat surat (opsional)', isian('nom-alamat', 'alamat')),
+      h('datalist', { id: 'dl-kode' }, Object.keys(window.KODE_ARSIP).map(function (k) { return h('option', { value: k, text: namaKode(k) }); })),
+      daftar, nom.msg ? h('div', { class: 'msg ' + nom.kind, role: 'status', text: nom.msg }) : null, h('div', { class: 'bar2 nact' }, go1), hs);
+  }
+  function kartuBuku() {
+    var judul = h('h2'), isi = h('div'), sel = h('span', { class: 'ngab' }), tunda;
+    function pilih(k, label, opts) { var s = h('select', { id: 'nom-f-' + k, 'aria-label': label, value: nom[k], onchange: function () { nom[k] = s.value; muatNomor(); } }, h('option', { value: '', text: label }), opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); })); return s; }
+    function inp(f, type, label) { var i = h('input', { type: type, id: 'ne-' + f, class: 'ninp', value: nom.ed[f] || '', placeholder: label, 'aria-label': label, oninput: function () { nom.ed[f] = i.value; } }); return i; }
+    function hapus(x) {
+      var b = h('button', { class: 'ghost', type: 'button', text: 'Hapus', title: 'Nomor yang dihapus tidak dipakai ulang', 'aria-label': 'Hapus nomor ' + x.nomor }), armed = false, tm;
+      b.addEventListener('click', function () {
+        if (!armed) { armed = true; b.textContent = 'Yakin?'; tm = setTimeout(function () { armed = false; b.textContent = 'Hapus'; }, 3000); return; }
+        clearTimeout(tm); b.disabled = true;
+        window.Store.nomor('nomorhapus', { id: x.id }).then(function () { return muatNomor(); }).catch(function (er) { b.disabled = false; banner('Gagal menghapus: ' + errText(er), 'bad'); });
+      });
+      return b;
+    }
     function aksi(x) {
       if (x.id !== nom.edit) {
         var s = h('button', { class: 'ghost', type: 'button', text: 'Salin', 'aria-label': 'Salin nomor ' + x.nomor, onclick: function () { salin(x.nomor, s); } });
-        return [s, h('button', { class: 'ghost', type: 'button', text: 'Ubah', 'aria-label': 'Ubah surat nomor ' + x.nomor, onclick: function () { nom.edit = x.id; nom.ed = { tgl: x.tgl, ket: x.ket }; gambarBuku(); } }), hapusNomor(x)];
+        return [s, h('button', { class: 'ghost', type: 'button', text: 'Ubah', 'aria-label': 'Ubah surat nomor ' + x.nomor, onclick: function () { nom.edit = x.id; nom.ed = { tgl: x.tgl, ket: x.ket, alamat: x.alamat, cat: x.cat }; gambar(); } }), hapus(x)];
       }
       return [h('button', { class: 'btn pri', type: 'button', text: 'Simpan', onclick: function (e) {
         var b = e.currentTarget; b.disabled = true;
-        S.db.doc('nomor/' + x.id).update({ tgl: nom.ed.tgl || x.tgl, ket: nm(nom.ed.ket) || x.ket }).then(function () { nom.edit = ''; drawNom(); }).catch(function (er) { b.disabled = false; banner('Gagal menyimpan: ' + errText(er), 'bad'); });
-      } }), ' ', h('button', { class: 'ghost', type: 'button', text: 'Batal', onclick: function () { nom.edit = ''; gambarBuku(); } })];
+        window.Store.nomor('nomorubah', { id: x.id, tgl: nom.ed.tgl, ket: nom.ed.ket, alamat: nom.ed.alamat, cat: nom.ed.cat }).then(function () { nom.edit = ''; banner(''); return muatNomor(); }).catch(function (er) { b.disabled = false; banner('Gagal menyimpan: ' + errText(er), 'bad'); });
+      } }), ' ', h('button', { class: 'ghost', type: 'button', text: 'Batal', onclick: function () { nom.edit = ''; banner(''); gambar(); } })];
     }
-    var qi = h('input', { type: 'text', id: 'nom-q', placeholder: 'Cari nama atau nomor', 'aria-label': 'Cari nama atau nomor', value: nom.q, oninput: function () { nom.q = qi.value; gambarBuku(); } });
-    function pilih(k, label, opts) { var s = h('select', { 'aria-label': label, value: nom[k], onchange: function () { nom[k] = s.value; gambarBuku(); } }, h('option', { value: '', text: label }), opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); })); return s; }
-    gambarBuku();
-    add(root, h('div', { class: 'card' }, h('h2', { text: 'Buku nomor (' + buku.length + ')' }),
-      h('div', { class: 'bar2' }, qi,
-        pilih('bulan', 'Semua bulan', Object.keys(bulan).filter(Boolean).sort().reverse().map(function (b) { return [b, new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(b + '-01T00:00:00Z'))]; })),
-        pilih('fk', 'Semua kode', Object.keys(kodes).sort().map(function (k) { return [k, k]; }))), isi));
-    return root;
+    function gambar() {
+      var D = nom.data, rows = D.surat, ak = document.activeElement, aid = ak && isi.contains(ak) ? ak.id : '';
+      judul.textContent = 'Buku nomor (' + D.semua + ')';
+      clear(sel).append(pilih('bulan', 'Semua bulan', D.bulan.map(function (b) { return [b, new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(b + '-01T00:00:00Z'))]; })), pilih('fk', 'Semua kode', D.kodes.map(function (k) { return [k, k]; })));
+      clear(isi).append(rows.length ? table([
+        { h: 'Tanggal', f: function (x) { return x.id === nom.edit ? inp('tgl', 'date', 'Tanggal surat') : P.tglID(x.tgl); } },
+        { h: 'Nomor', f: function (x) { return h('span', { class: 'mono nno', text: x.nomor }); } },
+        { h: 'Alamat surat', f: function (x) { return x.id === nom.edit ? inp('alamat', 'text', 'Alamat surat') : x.alamat; } },
+        { h: 'Perihal', f: function (x) { return x.id === nom.edit ? [inp('ket', 'text', 'Perihal'), inp('cat', 'text', 'Keterangan')] : [x.ket, x.cat ? h('div', { class: 'faint', text: x.cat }) : null]; } },
+        { h: '', c: 'ns', f: aksi }
+      ], rows, null, true) : empty(D.semua ? 'Tidak ada yang cocok' : 'Buku nomor masih kosong', D.semua ? 'Ubah kata pencarian atau saringannya.' : 'Nomor yang sudah diambil akan tampil di sini.'));
+      if (D.total > rows.length) isi.append(h('div', { class: 'note', text: 'Menampilkan ' + rows.length + ' terbaru dari ' + D.total + '. Pakai pencarian atau bulan untuk mempersempit.' }));
+      if (aid && document.getElementById(aid)) document.getElementById(aid).focus();
+    }
+    nom.gambar = gambar;
+    var qi = h('input', { type: 'text', id: 'nom-q', placeholder: 'Cari perihal atau nomor', 'aria-label': 'Cari perihal atau nomor', value: nom.q, oninput: function () { nom.q = qi.value; clearTimeout(tunda); tunda = setTimeout(muatNomor, 400); } });
+    gambar();
+    return h('div', { class: 'card' }, judul, h('div', { class: 'bar2' }, qi, sel), isi);
+  }
+  // ed: { id, terima, agenda, nomor, tgl, asal, ket } saat sebuah surat masuk diubah. antre: kiriman yang jawabannya hilang di jalan.
+  var MASUK_KOSONG = { asal: '', nomor: '', tgl: '', ket: '' };
+  var msk = { isi: Object.assign({}, MASUK_KOSONG), antre: null, sibuk: false, msg: '', kind: '', q: '', data: null, dataErr: '', minta: 0, ed: null, gambar: null };
+  async function muatMasuk() {
+    var ke = ++msk.minta, d = msk.data;
+    try { var r = await window.Store.nomor('nomormasuklist', { q: msk.q }); if (ke !== msk.minta) return; msk.data = r; msk.dataErr = ''; }
+    catch (e) { if (ke !== msk.minta || d) return; msk.dataErr = nomorGagal(e); }
+    if (ui.tab === 'nomor' && nom.hal === 'masuk') { if (d && msk.gambar) msk.gambar(); else render(); }
+  }
+  async function catatMasuk() {
+    if (msk.sibuk) return;
+    var minta = msk.antre || Object.assign({ id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), terima: today() }, msk.isi);
+    msk.sibuk = true; msk.msg = ''; drawNom();
+    try {
+      var r = await window.Store.nomor('nomormasukbuat', minta);
+      msk.antre = null; msk.isi = Object.assign({}, MASUK_KOSONG); msk.msg = 'Surat tercatat dengan nomor agenda ' + r.agenda + '.'; msk.kind = 'ok';
+    } catch (e) {
+      msk.antre = e && e.code === 'unavailable' ? minta : null;
+      msk.msg = nomorGagal(e) + (msk.antre ? ' Tekan Coba lagi, suratnya tidak akan tercatat ganda.' : ''); msk.kind = 'bad';
+    }
+    msk.sibuk = false; drawNom();
+    if (msk.kind === 'ok') muatMasuk();
+  }
+  function kartuCatat() {
+    var kunci = msk.sibuk || !!msk.antre;
+    function fld(l, k, type) { var i = h('input', { type: type || 'text', id: 'msk-' + k, value: msk.isi[k], disabled: kunci, oninput: function () { msk.isi[k] = i.value; } }); return h('label', { class: 'nf' }, h('span', { text: l }), i); }
+    return h('div', { class: 'card' }, h('h2', { text: 'Catat surat masuk' }),
+      h('form', { onsubmit: function (e) { e.preventDefault(); catatMasuk(); } },
+        h('div', { class: 'nrow nfmt' }, fld('Asal surat', 'asal'), fld('Perihal', 'ket')),
+        h('div', { class: 'nrow nfmt' }, fld('Nomor surat (opsional)', 'nomor'), fld('Tanggal surat (opsional)', 'tgl', 'date')),
+        msk.msg ? h('div', { class: 'msg ' + msk.kind, role: 'status', text: msk.msg }) : null,
+        h('div', { class: 'bar2 nact' }, h('button', { class: 'btn pri', type: 'submit', id: 'msk-catat', disabled: msk.sibuk, text: msk.sibuk ? 'Mencatat…' : msk.antre ? 'Coba lagi' : 'Catat surat' }))));
+  }
+  function kartuBukuMasuk() {
+    var judul = h('h2'), isi = h('div'), tunda;
+    function inp(f, type, label) { var i = h('input', { type: type, id: 'me-' + f, class: 'ninp', value: msk.ed[f] || '', placeholder: label, 'aria-label': label, oninput: function () { msk.ed[f] = i.value; } }); return i; }
+    function diubah(x) { return msk.ed && msk.ed.id === x.id; }
+    function aksi(x) {
+      if (diubah(x)) return [h('button', { class: 'btn pri', type: 'button', text: 'Simpan', onclick: function (e) {
+        var b = e.currentTarget; b.disabled = true;
+        window.Store.nomor('nomormasukubah', msk.ed).then(function () { msk.ed = null; banner(''); return muatMasuk(); }).catch(function (er) { b.disabled = false; banner('Gagal menyimpan: ' + errText(er), 'bad'); });
+      } }), ' ', h('button', { class: 'ghost', type: 'button', text: 'Batal', onclick: function () { msk.ed = null; banner(''); gambar(); } })];
+      var b = h('button', { class: 'ghost', type: 'button', text: 'Hapus', 'aria-label': 'Hapus surat masuk agenda ' + x.agenda }), armed = false, tm;
+      b.addEventListener('click', function () {
+        if (!armed) { armed = true; b.textContent = 'Yakin?'; tm = setTimeout(function () { armed = false; b.textContent = 'Hapus'; }, 3000); return; }
+        clearTimeout(tm); b.disabled = true;
+        window.Store.nomor('nomormasukhapus', { id: x.id }).then(muatMasuk).catch(function (er) { b.disabled = false; banner('Gagal menghapus: ' + errText(er), 'bad'); });
+      });
+      return [h('button', { class: 'ghost', type: 'button', text: 'Ubah', 'aria-label': 'Ubah surat masuk agenda ' + x.agenda, onclick: function () { msk.ed = Object.assign({}, x); gambar(); } }), b];
+    }
+    function gambar() {
+      var D = msk.data, rows = D.surat;
+      judul.textContent = 'Buku surat masuk (' + D.semua + ')';
+      var kolom = [
+        { h: 'Agenda', f: function (x) { return h('span', { class: 'mono nno', text: String(x.agenda) }); } },
+        { h: 'Diterima', f: function (x) { return P.tglID(x.terima); } },
+        { h: 'Asal surat', f: function (x) { return diubah(x) ? inp('asal', 'text', 'Asal surat') : x.asal; } },
+        { h: 'Nomor dan tanggal surat', f: function (x) { return diubah(x) ? [inp('nomor', 'text', 'Nomor surat'), inp('tgl', 'date', 'Tanggal surat')] : [x.nomor, x.tgl ? h('div', { class: 'faint', text: P.tglID(x.tgl) }) : null]; } },
+        { h: 'Perihal', f: function (x) { return diubah(x) ? inp('ket', 'text', 'Perihal') : x.ket; } }
+      ];
+      if (wr()) kolom.push({ h: '', c: 'ns', f: aksi });
+      clear(isi).append(rows.length ? table(kolom, rows, null, true) : empty(D.semua ? 'Tidak ada yang cocok' : 'Belum ada surat masuk', D.semua ? 'Ubah kata pencariannya.' : 'Surat yang dicatat akan tampil di sini.'));
+      if (D.total > rows.length) isi.append(h('div', { class: 'note', text: 'Menampilkan ' + rows.length + ' terbaru dari ' + D.total + '. Pakai pencarian untuk mempersempit.' }));
+    }
+    msk.gambar = gambar;
+    var qi = h('input', { type: 'text', id: 'msk-q', placeholder: 'Cari asal, perihal, atau nomor', 'aria-label': 'Cari surat masuk', value: msk.q, oninput: function () { msk.q = qi.value; clearTimeout(tunda); tunda = setTimeout(muatMasuk, 400); } });
+    gambar();
+    return h('div', { class: 'card' }, judul, h('div', { class: 'bar2' }, qi), isi);
+  }
+  function bukaNomor(hal) { nom.hal = hal; banner(''); drawNom(); window.scrollTo(0, 0); }
+  function vNomor() {
+    if (!nom.timer) nom.timer = setInterval(function () {
+      if (ui.tab !== 'nomor' || document.hidden) return;
+      if (nom.hal === 'keluar' && !nom.sibuk && !nom.edit) muatNomor(true);
+      if (nom.hal === 'masuk' && !msk.sibuk && !msk.ed) muatMasuk();
+    }, 20000);
+    function pilihan(hal, judul, ket) { return h('button', { type: 'button', class: 'card npil', id: 'nom-ke-' + hal, onclick: function () { bukaNomor(hal); } }, h('b', { text: judul }), h('span', { text: ket })); }
+    if (!nom.hal) return h('div', { class: 'nomor npilih' }, pilihan('masuk', 'Surat Masuk', 'Catat dan cari surat yang diterima'), pilihan('keluar', 'Surat Keluar', wr() ? 'Ambil nomor dan lihat buku nomor' : 'Lihat buku nomor'));
+    var masuk = nom.hal === 'masuk', st = masuk ? msk : nom, muat = masuk ? muatMasuk : muatNomor, isi;
+    if (st.data) isi = masuk ? [wr() ? kartuCatat() : null, kartuBukuMasuk()] : [wr() ? [kartuAmbil(), kartuAtur()] : null, kartuBuku()];
+    else if (st.dataErr) isi = h('div', { class: 'card' }, h('div', { class: 'msg bad', text: st.dataErr }), h('button', { class: 'btn', type: 'button', text: 'Coba lagi', onclick: function () { st.dataErr = ''; muat(); drawNom(); } }));
+    else { if (!st.minta) muat(); isi = h('div', { class: 'card' }, empty('Memuat buku surat…')); }
+    return h('div', { class: 'nomor' }, h('div', { class: 'bar2 nkembali' }, h('button', { class: 'btn', type: 'button', id: 'nom-kembali', text: 'Kembali', onclick: function () { bukaNomor(''); } }), h('b', { text: masuk ? 'Surat Masuk' : 'Surat Keluar' })), isi);
   }
 
   /* ---------- render ---------- */
@@ -2911,6 +2992,7 @@ function bukaLepas(e) {
     var v;
     if (p2u()) ui.tab = 'agenda';
     if (sdgOnly()) ui.tab = 'sidang';
+    if (ui.tab !== 'nomor') nom.hal = ''; // masuk lagi ke menu Nomor selalu mulai dari halaman pilihan
     try {
       v = ui.tab === 'beranda' ? vBeranda() : ui.tab === 'sidang' ? vJadwal('sidang') : ui.tab === 'periksa' ? vJadwal('periksa') : ui.tab === 'bebas' ? vBebas() : ui.tab === 'masuk' ? vMasuk() : ui.tab === 'penghuni' ? vPenghuni() : ui.tab === 'keluar' ? vKeluar() : ui.tab === 'mutasi' ? vMutasi() : ui.tab === 'agenda' ? vAgenda() : ui.tab === 'laporan' ? vLaporan() : ui.tab === 'kirim' ? vKirim() : ui.tab === 'daftar' ? vDaftar() : ui.tab === 'nomor' ? vNomor() : vUnggah();
     } catch (e) { v = h('div', { class: 'msg bad', text: 'Tampilan gagal dibuat: ' + (e.message || e) }); }
