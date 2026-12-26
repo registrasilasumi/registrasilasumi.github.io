@@ -2851,7 +2851,7 @@ function bukaLepas(e) {
       go1.disabled = nom.sibuk || !rows.length && !nom.antre;
     }
     var ta = h('textarea', { id: 'nom-teks', rows: 3, disabled: kunci, value: nom.teks, placeholder: p.baris ? null : 'Contoh: Undangan sidang TPP', oninput: function () { nom.teks = ta.value; tinjau(); } });
-    var tg = h('input', { type: 'date', id: 'nom-tgl', disabled: kunci, value: nom.tgl || today(), onchange: function () { nom.tgl = tg.value; drawNom(); } });
+    var tg = h('input', { type: 'date', id: 'nom-tgl', disabled: kunci, value: nom.tgl || today(), onchange: function () { nom.tgl = tg.value; nom.msg = ''; drawNom(); } });
     var cari = isian('nom-cari', 'cari', 'Ketik nama');
     cari.setAttribute('list', 'dl-nomor');
     function tambah() {
