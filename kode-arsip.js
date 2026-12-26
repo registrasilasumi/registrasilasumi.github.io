@@ -1,4 +1,4 @@
-/* Kode klasifikasi arsip untuk penomoran surat: arsip fasilitatif dan pemasyarakatan.
+/* Kode klasifikasi arsip untuk penomoran surat: arsip fasilitatif, pemasyarakatan, SDM, dan kebijakan (tanpa keimigrasian).
    Sumber: Permen Imigrasi dan Pemasyarakatan Nomor 8 Tahun 2026, lampiran Kode Klasifikasi Arsip. */
 window.KODE_ARSIP = {
   "PR.01.01": "Rencana pembangunan jangka panjang",
@@ -287,5 +287,91 @@ window.KODE_ARSIP = {
   "PK.10.01": "Pencegahan dan Pengendalian",
   "PK.10.02": "Fasilitasi Advokasi dan Investigasi Internal",
   "PK.11.01": "Pengelolaan Data Dan Informasi",
-  "PK.11.02": "Pengelolaan Data dan Informasi Narapidana Tindak Pidana yang Mengancam Keamanan Negara, Tahanan Politik, Perdagangan Manusia, Terorisme, Korupsi, Tindak Pidana Kejahatan Hak Asasi Manusia Berat, dan Tindak Pidana dengan Putusan Hukuman Mati"
+  "PK.11.02": "Pengelolaan Data dan Informasi Narapidana Tindak Pidana yang Mengancam Keamanan Negara, Tahanan Politik, Perdagangan Manusia, Terorisme, Korupsi, Tindak Pidana Kejahatan Hak Asasi Manusia Berat, dan Tindak Pidana dengan Putusan Hukuman Mati",
+  "SM.01.01": "Standar Kompetensi",
+  "SM.01.02": "Program Pelatihan",
+  "SM.02.01": "Perencanaan Program Pengembangan Kompetensi",
+  "SM.02.02": "Penyelenggaraan Program Pengembangan Kompetensi (pendidikan dan pelatihan, bimbingan teknis)",
+  "SM.02.03": "Evaluasi dan Pelaporan Program Pengembangan Kompetensi",
+  "SM.02.04": "Penjaminan Mutu Program Pengembangan Kompetensi (akreditasi, sertifikasi)",
+  "SM.02.05": "Pangkalan Data Peserta Pengembangan Kompetensi",
+  "SM.03.01": "Perencanaan Program Penilaian Kompetensi",
+  "SM.03.02": "Pelaksanaan Program Penilaian Kompetensi",
+  "SM.03.03": "Evaluasi dan Pelaporan Program Penilaian Kompetensi",
+  "SM.03.04": "Penjaminan Mutu Program Penilaian Kompetensi",
+  "SM.03.05": "Pangkalan Data Penilaian Kompetensi",
+  "PS.01.01": "Agenda Setting",
+  "PS.01.02": "Formulasi Kebijakan",
+  "PS.01.03": "Implementasi Kebijakan",
+  "PS.01.04": "Evaluasi Kebijakan",
+  "PS.02.01": "Penggalian Data Survei",
+  "PS.02.02": "Pelaporan dan Evaluasi"
 };
+
+/* Saran kode dari perihal surat. Aturan disusun dari kebiasaan buku Surat Keluar kantor; urutan menentukan, yang lebih khusus di atas. */
+window.saranKode = (function () {
+  var ATURAN = [
+    ['UM.04.06', /\bBANPO?L?\b|BANTUAN PENGAMANAN/],
+    ['UM.01.05', /JADWAL/],
+    ['PK.07.01', /LITMAS|PENELITIAN KEMASYARAKATAN/],
+    ['PK.06.05', /\bTPP\b|TIM PENGAMAT|USULAN (INTEGRASI|PB|CB|CMB|PEMBEBASAN|CUTI)/],
+    ['PK.02.02', /^(BA|BERITA ACARA) (PENGEL|BON|SIDANG)|PENITIPAN|PENJEMPUTAN|PE?N?GHADAPAN (SIDANG|PK)|^SK (SIDANG|PK\b)|SURAT LEPAS|SUBSIDER|MENJALANI? |REMISI|KETERANGAN (TERPIDANA|STATUS)|SURAT PENGANTAR PK/],
+    ['PK.06.03', /PERBAIKAN SURAT KEPUTUSAN|RENCANA PEMBERIAN|(LAPORAN|REKAP\S*).* INTEGRASI/],
+    ['PB.02.01', /^(BAST|BERITA ACARA|PESANAN).*(BARANG|BAHAN|ALAT|BMN|MEJA|PENGADAAN|PEMBAYARAN)/],
+    ['PK.04.02', /PEMINDAHAN|MUTASI (WBP|NARAPIDANA|WARGA)/],
+    ['PK.06.04', /^SK ILB|^BASTP?|^BAP\b|^SP( PENGAWALAN| ILB| BEROBAT| SIDANG| ASIMILASI|$)|SERAH TERIMA (NARAPIDANA|WBP)|PEMBERITAHUAN.*(PB|PEMBEBASAN|CUTI|CB|CMB|ASIMILASI)|IZIN LUAR BIASA/],
+    ['PK.08.01', /(SURAT KETERANGAN|SUKET) (SEHAT|KESEHATAN)/],
+    ['PK.08.03', /TEST? URINE?|PEMERIKSAAN URINE|\bTB\b|\bTBC\b/],
+    ['PK.08.02', /RUJUKAN|BEROBAT|\bMCU\b|PERAWATAN|KESEHATAN GRATIS|^I[ZJ]IN( KE .*)?$/],
+    ['PK.05.02', /PREMI/],
+    ['PK.06.02', /TAMPING|SEBAGAI PEKERJA/],
+    ['PK.06.01', /WALI PEMASYARAKATAN/],
+    ['UM.04.04', /LAP\S* RAZIA/],
+    ['PK.09.02', /LAP\S* PENGGELEDAHAN|PENGAMANAN BULAN/],
+    ['PK.10.01', /GRATIFIKASI|PENGAWASAN INTERNAL/],
+    ['OT.02.02', /^SOP\b|STANDAR OPERASIONAL/],
+    ['SA.04.02', /\bPL[HT]\b|PELAKSANA (HARIAN|TUGAS)/],
+    ['SA.04.04', /\bKGB\b|KENAIKAN GAJI/],
+    ['SA.04.05', /KENAIKAN PANGKAT/],
+    ['SA.07.01', /HUKDIS|HUKUMAN DISIPLIN/],
+    ['SA.01.03', /URAIAN TUGAS/],
+    ['SA.11.02', /PENSIUN/],
+    ['SA.09.04', /\bCUTI (TAHUNAN|SAKIT|BESAR|MELAHIRKAN|PEGAWAI|ALASAN)/],
+    ['SA.05.03', /SERTIFIKAT|REWARD|PENGHARGAAN/],
+    ['UM.02.07', /PERJALANAN DINAS/],
+    ['SA.04.01', /SPMT|SURAT (PERINTAH|TUGAS|PEMANGGILAN|PENGHADAPAN)|ALIH TUGAS|MUTASI INTERNAL/],
+    ['UM.03.01', /UPACARA/],
+    ['PW.06.04', /PENGADUAN/],
+    ['PB.03.05', /RUMAH (DINAS|NEGARA)/],
+    ['PB.02.09', /PENGADAAN LANGSUNG|PENAWARAN|DOKUMEN PEMILIHAN|PERSIAPAN PENGADAAN/],
+    ['PB.02.02', /ANGGARAN KEBUTUHAN|PERMINTAAN .*(KABEL|LAMPU|BMN)/],
+    ['PB.05.04', /PENGHAPUSAN|PEMUSNAHAN/],
+    ['KU.01.02', /REVISI ANGGARAN|KUASA PENGGUNA/],
+    ['KS.02.01', /PERJANJIAN KERJA ?SAMA|NOTA KESEPAHAMAN|\bPKS\b/],
+    ['PR.04.02', /LAPORAN TAHUNAN/],
+    ['PR.04.01', /^LAP/]
+  ];
+  var UMUM = /^(DAN|ATAU|UNTUK|YANG|DENGAN|DARI|SURAT|KEPADA|TENTANG|PERMOHONAN|LAPORAN|BULAN|TAHUN|LAPAS|KELAS|SUKAMISKIN)$/;
+  // Nama orang dan angka dibuang: "SK berobat an X ke RS Y" dibaca "SK BEROBAT"
+  function inti(p) {
+    return String(p || '').toUpperCase().replace(/\s+/g, ' ').trim()
+      .replace(/\s(A\.? ?N\.?|ATAS NAMA)[\s.:].*$/, '').replace(/[^A-Z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  /* riwayat: [{ ket, kode }] surat yang sudah tercatat. Hasil: paling banyak tiga kode, yang paling cocok di depan. */
+  return function (perihal, riwayat) {
+    var t = inti(perihal), out = [], hit = {};
+    if (t.length < 2) return out;
+    function tambah(k) { if (out.indexOf(k) < 0) out.push(k); }
+    (riwayat || []).forEach(function (r) { if (inti(r.ket) === t) hit[r.kode] = (hit[r.kode] || 0) + 1; });
+    Object.keys(hit).sort(function (a, b) { return hit[b] - hit[a]; }).slice(0, 1).forEach(tambah);
+    ATURAN.forEach(function (a) { if (a[1].test(t)) tambah(a[0]); });
+    if (out.length < 3) {
+      var kata = t.split(' ').filter(function (w) { return w.length > 3 && !UMUM.test(w); });
+      Object.keys(window.KODE_ARSIP).map(function (k) {
+        var n = ' ' + window.KODE_ARSIP[k].toUpperCase().replace(/[^A-Z]+/g, ' ') + ' ';
+        return [k, kata.filter(function (w) { return n.indexOf(' ' + w + ' ') >= 0; }).length / Math.sqrt(n.split(' ').length)];
+      }).filter(function (x) { return x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3).forEach(function (x) { tambah(x[0]); });
+    }
+    return out.slice(0, 3);
+  };
+})();

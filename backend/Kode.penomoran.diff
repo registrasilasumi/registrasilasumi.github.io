@@ -1,5 +1,5 @@
 Perubahan Kode.gs untuk penomoran surat (satu baris di api(), tepat sebelum baris op 'kirimform').
-Hanya kode editor yang bisa mengambil nomor dan mengubah pengaturannya.
+Hak akses diperiksa di penomoran_(): editor boleh semua, kode lihat hanya membaca buku nomor. Kode P2U dan sidang sudah ditolak di atasnya.
 
-+    if (op === 'nomorbuat' || op === 'nomoratur') return role === 'editor' ? penomoran_(op, args) : { error: { code: 'not_granted', message: 'Hanya editor yang bisa mengambil nomor surat.' } };
++    if (String(op).indexOf('nomor') === 0) return penomoran_(op, args, role);
      if (op === 'kirimform') return role === 'editor' ? kirimForm_(args) : { error: { code: 'not_granted', message: 'Hanya editor yang bisa mengirim laporan.' } };
