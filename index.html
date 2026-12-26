@@ -246,6 +246,7 @@ details>summary{cursor:pointer;color:var(--ink2);padding:6px 0}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js"></script>
 <script src="config.js"></script>
+<script src="kode-arsip.js"></script>
 <script>
 window.PEMBACA_URL = 'https://claude.ai/artifact/CVCErEk8gzB9wXBQWebYny';
 </script>
@@ -2832,6 +2833,7 @@ function bukaLepas(e) {
       var pratinjau = function () {
         var r = susunNomor(), per = {};
         r.forEach(function (x) { per[x.kode || 'tanpa kode'] = (per[x.kode || 'tanpa kode'] || 0) + 1; });
+        if (kinfo) { var kk = nm(nom.kode).toUpperCase(); kinfo.textContent = !kk ? 'Pilih kode sesuai Permen Imipas Nomor 8 Tahun 2026.' : (window.KODE_ARSIP || {})[kk] || 'Kode ini tidak ada di daftar Permen Imipas Nomor 8 Tahun 2026. Periksa lagi.'; }
         pre.textContent = r.map(function (x) { return x.ket; }).join('\n'); pre.hidden = !r.length;
         jml.textContent = r.length ? r.length + ' surat: ' + Object.keys(per).map(function (k) { return per[k] + ' ' + k; }).join(', ') : 'Daftar surat akan tampil di sini setelah nama diisi.';
         go1.textContent = nom.sibuk ? 'Mengambil nomor…' : nom.antre ? 'Coba lagi' : r.length ? 'Ambil ' + r.length + ' nomor' : 'Ambil nomor';
@@ -2844,7 +2846,7 @@ function bukaLepas(e) {
         nom.nama = barisTeks(nom.nama).concat(v).join('\n'); ta.value = nom.nama; nom.cari = cari.value = ''; pratinjau(); cari.focus();
       };
       var tj = p.tujuan ? h('input', { type: 'text', id: 'nom-tujuan', disabled: kunci, value: nom.tujuan, oninput: function () { nom.tujuan = tj.value; pratinjau(); } }) : null;
-      var kd = nom.paket === 'lain' ? h('input', { type: 'text', id: 'nom-kode', placeholder: 'PK.02.02', disabled: kunci, value: nom.kode, oninput: function () { nom.kode = kd.value; pratinjau(); } }) : null;
+      var kd = nom.paket === 'lain' ? h('input', { type: 'text', id: 'nom-kode', list: 'dl-kode', placeholder: 'Ketik kode atau jenis arsip', disabled: kunci, value: nom.kode, oninput: function () { nom.kode = kd.value; pratinjau(); } }) : null, kinfo = kd ? h('div', { class: 'faint' }) : null;
       var tg = h('input', { type: 'date', id: 'nom-tgl', disabled: kunci, value: nom.tgl || today(), onchange: function () { nom.tgl = tg.value; } });
       pratinjau();
       var hs = null;
@@ -2857,6 +2859,7 @@ function bukaLepas(e) {
         h('div', { class: 'bar2' }, Object.keys(PAKET).map(function (k) { return h('button', { class: 'pill', type: 'button', disabled: kunci, 'aria-pressed': nom.paket === k ? 'true' : 'false', onclick: function () { nom.paket = k; nom.msg = ''; render(); } }, PAKET[k].l); })),
         h('div', { class: 'nrow' }, fld('Tanggal surat', tg), tj ? fld(p.tujuan, tj) : null, kd ? fld('Kode surat', kd) : null,
           nom.paket === 'lain' ? null : fld('Cari WBP', h('span', { class: 'ngab' }, cari, h('button', { class: 'btn', type: 'button', disabled: kunci, text: 'Tambah', onclick: tambah })))),
+        kinfo ? [kinfo, h('datalist', { id: 'dl-kode' }, Object.keys(window.KODE_ARSIP || {}).map(function (k) { return h('option', { value: k, text: window.KODE_ARSIP[k] }); }))] : null,
         h('datalist', { id: 'dl-nomor' }, S.master.map(function (x) { return h('option', { value: nm(x.n) }); })),
         fld(nom.paket === 'lain' ? 'Perihal surat, satu surat per baris' : 'Nama sesuai SK, satu orang per baris', ta),
         jml, pre, nom.msg ? h('div', { class: 'msg ' + nom.kind, role: 'status', text: nom.msg }) : null,
