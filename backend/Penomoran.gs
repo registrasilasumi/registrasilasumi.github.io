@@ -88,7 +88,7 @@ function nomorBuat_(a) {
     if (ada[id]) { hasil.push({ nomor: ada[id].nomor, ket: ada[id].ket }); continue; }
     var k = kode + '|' + tahun;
     if (pakai[k] == null) {
-      if (o.akhir[k] == null && tahun < NOMOR_BARU) return nomorSalah_('Nomor terakhir ' + kode + ' tahun ' + tahun + ' belum diatur. Isi dulu di Pengaturan nomor.');
+      if (o.akhir[k] == null && tahun < NOMOR_BARU) return nomorSalah_('Nomor terakhir ' + kode + ' tahun ' + tahun + ' belum diatur. Isi dulu di bagian Nomor terakhir.');
       pakai[k] = Math.max(o.akhir[k] || 0, o.keluar[k] || 0);
     }
     var urut = ++pakai[k], f = it.sk ? (o.format.sk || NOMOR_FORMAT.sk) : (o.format.lain || NOMOR_FORMAT.lain);
