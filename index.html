@@ -1507,6 +1507,52 @@ function bukaLepas(e) {
     } });
     return b;
   }
+  function kunciOrang(e) { return e.noreg || ('n:' + nm(who(e).nama).toLowerCase()); }
+  /* Baris Excel jadwal sidang/pemeriksaan, dipakai Laporan bulanan dan Unduh rekapan */
+  function barisJadwal(list, withResume) {
+    var r = [['No', 'Tanggal', 'Jam', 'Nama', 'Register', 'Blok', 'Instansi', 'Jenis', 'Sudah dilaksanakan'].concat(withResume ? ['Resume hasil'] : [])];
+    list.forEach(function (e, i) {
+      var w = who(e);
+      r.push([i + 1, P.tglID(e.tgl), e.jam ? e.jam.replace(':', '.') : '', w.nama, e.noreg ? reg(e.noreg) : '', w.blok || '', e.instansi || '',
+        e.mode && e.mode !== 'tidak disebut' ? (e.mode === 'online' ? 'Online' : 'Tatap muka') : '', e.done ? 'Ya' : 'Belum'].concat(withResume ? [e.resume || ''] : []));
+    });
+    return r;
+  }
+  /* Rekapan satu bulan: lembar per orang dan lembar rincian jadwal. rows = semua jadwal bulan itu, urut tanggal */
+  function unduhRekapan(tipe, bulan, rows) {
+    var X = window.XLSX;
+    if (!X) { banner('Pustaka Excel belum termuat. Periksa koneksi lalu muat ulang halaman.', 'bad'); return; }
+    var sidang = tipe === 'sidang', label = sidang ? 'Sidang' : 'Pemeriksaan', tempat = sidang ? 'Pengadilan' : 'Instansi';
+    var periode = bulan ? P.BULAN[+bulan.slice(5) - 1] + ' ' + bulan.slice(0, 4) : 'Tanpa tanggal';
+    var g = {}, urut = [];
+    rows.forEach(function (e) {
+      var k = kunciOrang(e);
+      if (!g[k]) { g[k] = { w: who(e), noreg: e.noreg, evs: [] }; urut.push(g[k]); }
+      g[k].evs.push(e);
+    });
+    urut.sort(function (a, b) { return nm(a.w.nama).localeCompare(nm(b.w.nama)); });
+    var kepala = function (judul) {
+      return [[judul], ['Lapas Kelas I Sukamiskin'], ['Periode: ' + periode], [urut.length + ' orang, ' + rows.length + ' jadwal, ' + rows.filter(function (e) { return e.done; }).length + ' sudah dilaksanakan'], ['Dicetak: ' + P.tglID(today())], []];
+    };
+    var orang = [['No', 'Nama', 'Register', 'Blok', 'Jumlah jadwal', 'Sudah dilaksanakan', 'Tanggal', tempat]].concat(urut.map(function (x, i) {
+      var ins = {};
+      x.evs.forEach(function (e) { if (e.instansi) ins[e.instansi] = 1; });
+      return [i + 1, x.w.nama, x.noreg ? reg(x.noreg) : '', x.w.blok || '', x.evs.length, x.evs.filter(function (e) { return e.done; }).length,
+        x.evs.map(function (e) { return P.tglID(e.tgl); }).filter(function (t, n, a) { return t && a.indexOf(t) === n; }).join(', '), Object.keys(ins).join(', ')];
+    }));
+    var rinci = barisJadwal(rows, !sidang);
+    rinci[0][6] = tempat;
+    var wb = X.utils.book_new();
+    function lembar(nama, judul, isi, lebar) {
+      var ws = X.utils.aoa_to_sheet(kepala(judul).concat(isi));
+      ws['!cols'] = lebar.map(function (w) { return { wch: w }; });
+      ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: 6, c: 0 }, e: { r: 5 + isi.length, c: isi[0].length - 1 } }) };
+      X.utils.book_append_sheet(wb, ws, nama);
+    }
+    lembar('Per orang', 'REKAPAN ' + label.toUpperCase() + ' PER ORANG', orang, [5, 36, 18, 10, 14, 18, 40, 44]);
+    lembar('Rincian jadwal', 'RINCIAN JADWAL ' + label.toUpperCase(), rinci, [5, 14, 8, 36, 18, 10, 36, 12, 18].concat(sidang ? [] : [60]));
+    X.writeFile(wb, 'Rekapan-' + label + '-' + (bulan || 'tanpa-tanggal') + '.xlsx');
+  }
   function vJadwal(tipe) {
     var T = today(), all = S.events.filter(function (e) { return e.tipe === tipe; });
     var label = tipe === 'sidang' ? 'sidang' : 'pemeriksaan';
@@ -1546,7 +1592,7 @@ function bukaLepas(e) {
     rows.forEach(function (e) { var k = e.instansi || 'Tidak disebut'; ins[k] = (ins[k] || 0) + 1; });
     if (ui[ki] && !ins[ui[ki]]) ui[ki] = '';
     var shown = rows.filter(function (e) { return !ui[ki] || (e.instansi || 'Tidak disebut') === ui[ki]; });
-    var orang = {}; rows.forEach(function (e) { orang[e.noreg || ('n:' + nm(who(e).nama).toLowerCase())] = 1; });
+    var orang = {}; rows.forEach(function (e) { orang[kunciOrang(e)] = 1; });
     var sudah = rows.filter(function (e) { return e.done; }).length;
     var sel = h('select', { 'aria-label': 'Bulan', onchange: function () { ui[kb] = sel.value; ui[ki] = ''; render(); } },
       ml.map(function (m) { return h('option', { value: m, text: P.BULAN[+m.slice(5) - 1] + ' ' + m.slice(0, 4) }); }));
@@ -1557,7 +1603,8 @@ function bukaLepas(e) {
     sin.value = ui[ki] || '';
     var chips = [rows.length + ' jadwal', Object.keys(orang).length + ' orang', (rows.length - sudah) + ' belum', sudah + ' selesai'];
     if (tipe === 'periksa') chips.push(rows.filter(function (e) { return e.resume; }).length + ' resume');
-    var bar = h('div', { class: 'bar2' }, sel, sin, chips.map(function (c) { return h('span', { class: 'chip', text: c }); }));
+    var unduh = h('button', { class: 'btn pri', type: 'button', text: 'Unduh rekapan', title: 'Unduh Excel semua ' + label + ' pada bulan yang dipilih', onclick: function () { unduhRekapan(tipe, ui[kb], rows); } });
+    var bar = h('div', { class: 'bar2' }, sel, sin, unduh, chips.map(function (c) { return h('span', { class: 'chip', text: c }); }));
     /* yang belum dilaksanakan di atas (terdekat dulu), yang sudah di bawah (terbaru dulu) */
     var belum = shown.filter(function (e) { return !e.done; }), selesai = shown.filter(function (e) { return e.done; }).reverse();
     add(root, h('div', { class: 'card' }, bar,
@@ -2056,15 +2103,6 @@ function bukaLepas(e) {
     d.bebas.concat(d.pindah).sort(sortEv).forEach(function (e, i) {
       var w = who(e); bebas.push([i + 1, tg(e.tgl), w.nama, e.noreg ? reg(e.noreg) : '', w.blok || '', e.ket || 'Lainnya', e.done ? 'Ya' : 'Belum']);
     });
-    var jadwal = function (list, withResume) {
-      var r = [['No', 'Tanggal', 'Jam', 'Nama', 'Register', 'Blok', 'Instansi', 'Jenis', 'Sudah dilaksanakan'].concat(withResume ? ['Resume hasil'] : [])];
-      list.forEach(function (e, i) {
-        var w = who(e);
-        r.push([i + 1, tg(e.tgl), e.jam ? e.jam.replace(':', '.') : '', w.nama, e.noreg ? reg(e.noreg) : '', w.blok || '', e.instansi || '',
-          e.mode && e.mode !== 'tidak disebut' ? (e.mode === 'online' ? 'Online' : 'Tatap muka') : '', e.done ? 'Ya' : 'Belum'].concat(withResume ? [e.resume || ''] : []));
-      });
-      return r;
-    };
     var luar = [['Per kategori', 'Rata-rata per hari', 'Pada ' + (d.akhir ? tg(d.akhir.tgl) : 'laporan terakhir')]];
     d.luarKat.forEach(function (k) { luar.push([k.kat, num1(k.rata), k.akhir]); });
     luar.push([], ['No', 'Nama', 'Jenis pengeluaran (laporan terakhir)']);
@@ -2079,8 +2117,8 @@ function bukaLepas(e) {
     add2('Harian', harian, [14, 8, 16, 10, 10, 10].concat(kats.map(function () { return 14; })));
     add2('Bebas', bebas, [5, 14, 36, 18, 10, 18, 14]);
     add2('WBP Baru', masukX, [5, 14, 8, 36, 18, 34, 28, 80]);
-    add2('Sidang', jadwal(d.sidang), [5, 14, 8, 36, 18, 10, 30, 12, 18]);
-    add2('Pemeriksaan', jadwal(d.periksa, true), [5, 14, 8, 36, 18, 10, 30, 12, 18, 60]);
+    add2('Sidang', barisJadwal(d.sidang), [5, 14, 8, 36, 18, 10, 30, 12, 18]);
+    add2('Pemeriksaan', barisJadwal(d.periksa, true), [5, 14, 8, 36, 18, 10, 30, 12, 18, 60]);
     add2('Di luar Lapas', luar, [34, 20, 34]);
     X.writeFile(wb, 'Laporan-Bulanan-' + d.m + '.xlsx');
   }
