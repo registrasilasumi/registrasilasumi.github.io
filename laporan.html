@@ -104,9 +104,8 @@ const SEMUA=Object.keys(B),MIL=k=>S.bid==='admin'||S.bid===B[k].bd;
 const RP=['pagu','realisasi','jual'],TOTAL=35;
 
 /* ===== sambungan ke Google (atau versi coba tanpa server) ===== */
-/* Ubah menjadi true setelah backend/LaporanHarian.gs dipasang di Apps Script.
-   Selama false, halaman berjalan sebagai versi coba dan tidak menghubungi server. */
-const TERPASANG=false;
+/* true: data disimpan lewat backend/LaporanHarian.gs. false: versi coba tanpa server. */
+const TERPASANG=true;
 const COBA=!TERPASANG,contoh={},fotoCoba={};
 const tiruan={masuk:()=>({nama:'Admin'}),ambil:t=>contoh[t]||{},sebelumnya:(t,b)=>{const d=Object.keys(contoh).filter(x=>x<t&&contoh[x][b]).sort().pop();return d?{tanggal:d,angka:contoh[d][b].angka}:null},
  simpan:(t,b,d)=>((contoh[t]??={})[b]={...d,waktu:'baru saja'}),unggah:(t,b,x)=>{const id='f'+Object.keys(fotoCoba).length;fotoCoba[id]='data:image/jpeg;base64,'+x;return id},foto:id=>fotoCoba[id]};
