@@ -135,7 +135,7 @@ function ke(v){S.lihat=v;gambar();scrollTo(0,0)}
 
 function vMasuk(){app.innerHTML=kepala()+`<main><form class="masuk"><h1>Masuk</h1><p>Pilih bidang, lalu masukkan PIN bidang.</p>
  <label>Bidang<select id="bidang">${Object.entries({...BD,admin:'Admin (semua bidang)'}).map(([k,b])=>`<option value="${k}">${b}</option>`).join('')}</select></label>
- <label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required></label><button class="utama">Masuk</button> <p class="pesan salah" id="ps" role="alert"></p></form></main>`;
+ <label>PIN<input id="pin" autocomplete="one-time-code" type="password" inputmode="numeric" maxlength="12" required></label><button class="utama">Masuk</button> <p class="pesan salah" id="ps" role="alert"></p></form></main>`;
  $('form').onsubmit=async e=>{e.preventDefault();const t=$('form button');t.disabled=true;S.bid=$('#bidang').value;S.pin=$('#pin').value;try{await api('masuk');S.lihat='beranda';await muat()}catch(x){$('#ps').innerHTML=galat(x);t.disabled=false}}}
 
 async function muat(){const t=S.tgl;try{const d=await api('ambil',t);if(t!==S.tgl)return;S.data=d||{};S.err=''}catch(e){S.data={};S.err=galat(e)}gambar()}
