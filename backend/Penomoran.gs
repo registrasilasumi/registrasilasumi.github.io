@@ -20,8 +20,9 @@ var NOMOR_KOLOM = ['id', 'tanggal', 'kode', 'urut', 'nomor', 'alamat', 'perihal'
 var MASUK_KOLOM = ['id', 'diterima', 'agenda', 'nomor', 'tanggal', 'asal', 'perihal', 'dibuat'];
 var NOMOR_BARU = '2026'; // mulai tahun ini semua kode dimulai dari 1, kecuali nomor terakhirnya diisi. Tahun sebelumnya wajib diisi dulu.
 
-// Editor boleh semua. Kode khusus nomor surat (KODE_NOMOR) tidak bisa menghapus atau mengatur nomor terakhir.
+// Editor boleh semua. Kode khusus nomor surat (KODE_NOMOR) dan kode agenda sidang tidak bisa menghapus atau mengatur nomor terakhir.
 var NOMOR_IZIN = { viewer: ['nomorlist', 'nomormasuklist'], nomor: ['nomorlist', 'nomormasuklist', 'nomorbuat', 'nomorubah', 'nomormasukbuat', 'nomormasukubah'] };
+NOMOR_IZIN.sidang = NOMOR_IZIN.nomor; // kode agenda sidang (KODE_SIDANG) juga memakai menu nomor surat
 
 function nomorSalah_(m) { return { error: { code: 'invalid_argument', message: m } }; }
 

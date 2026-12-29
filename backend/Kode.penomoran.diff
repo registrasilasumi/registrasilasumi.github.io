@@ -1,5 +1,5 @@
 Perubahan Kode.gs untuk penomoran surat.
-Hak akses diperiksa di penomoran_(). Kode P2U dan sidang sudah ditolak di api() sebelum baris op 'nomor'.
+Hak akses diperiksa di penomoran_(). Kode P2U sudah ditolak di api() sebelum baris op 'nomor'.
 
 cekKode_(): kode khusus nomor surat, nilainya di Script property KODE_NOMOR.
 -  var ed = prop_('KODE_EDITOR'), li = prop_('KODE_LIHAT'), sd = prop_('KODE_SIDANG');
@@ -15,6 +15,10 @@ api(), tepat sebelum baris op 'foto':
 +      return { error: { code: 'not_granted', message: 'Kode ini hanya untuk nomor surat.' } };
 +    }
      if (op === 'foto') return ...
+
+api(), kode agenda sidang juga boleh memakai menu nomor surat:
+-    if (role === 'sidang') return { error: { code: 'not_granted', message: 'Kode ini hanya bisa melihat agenda sidang.' } };
++    if (role === 'sidang') return String(op).indexOf('nomor') === 0 ? penomoran_(op, args, role) : { error: { code: 'not_granted', message: 'Kode ini hanya untuk agenda sidang dan nomor surat.' } };
 
 api(), tepat sebelum baris op 'kirimform':
 +    if (String(op).indexOf('nomor') === 0) return penomoran_(op, args, role);
