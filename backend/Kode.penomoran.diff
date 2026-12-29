@@ -1,5 +1,21 @@
-Perubahan Kode.gs untuk penomoran surat (satu baris di api(), tepat sebelum baris op 'kirimform').
-Hak akses diperiksa di penomoran_(): editor boleh semua, kode lihat hanya membaca buku nomor. Kode P2U dan sidang sudah ditolak di atasnya.
+Perubahan Kode.gs untuk penomoran surat.
+Hak akses diperiksa di penomoran_(). Kode P2U dan sidang sudah ditolak di api() sebelum baris op 'nomor'.
 
+cekKode_(): kode khusus nomor surat, nilainya di Script property KODE_NOMOR.
+-  var ed = prop_('KODE_EDITOR'), li = prop_('KODE_LIHAT'), sd = prop_('KODE_SIDANG');
++  var ed = prop_('KODE_EDITOR'), li = prop_('KODE_LIHAT'), sd = prop_('KODE_SIDANG'), no = prop_('KODE_NOMOR');
+-  ... (sd && sama_(kode, sd)) ? 'sidang' : null;
++  ... (sd && sama_(kode, sd)) ? 'sidang' : (no && sama_(kode, no)) ? 'nomor' : null;
+
+api(), tepat sebelum baris op 'foto':
++    if (role === 'nomor') {
++      // Kode khusus nomor surat: tidak menerima data WBP sama sekali
++      if (op === 'snapshot') return { ok: true, ver: prop_('VER') || '0', docs: [] };
++      if (String(op).indexOf('nomor') === 0) return penomoran_(op, args, role);
++      return { error: { code: 'not_granted', message: 'Kode ini hanya untuk nomor surat.' } };
++    }
+     if (op === 'foto') return ...
+
+api(), tepat sebelum baris op 'kirimform':
 +    if (String(op).indexOf('nomor') === 0) return penomoran_(op, args, role);
-     if (op === 'kirimform') return role === 'editor' ? kirimForm_(args) : { error: { code: 'not_granted', message: 'Hanya editor yang bisa mengirim laporan.' } };
+     if (op === 'kirimform') return ...
