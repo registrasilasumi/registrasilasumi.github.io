@@ -1,0 +1,6 @@
+Perubahan Kode.gs untuk laporan kinerja harian (satu baris di doPost).
+Operasi berawalan 'lh.' diteruskan ke laporanHarian_() di LaporanHarian.gs, sebelum pemeriksaan kode akses situs utama,
+karena tiap bidang memakai PIN sendiri (diperiksa di laporanHarian_). PIN itu tidak membuka data situs utama.
+
+-r = String(b.op || '').indexOf('kj.') === 0 ? kunjungan_(b) : api(b.kode, b.op, b.args);
++r = String(b.op || '').indexOf('kj.') === 0 ? kunjungan_(b) : String(b.op || '').indexOf('lh.') === 0 ? laporanHarian_(b) : api(b.kode, b.op, b.args);

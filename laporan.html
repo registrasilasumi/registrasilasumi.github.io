@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Laporan Kinerja Harian – Lapas Sukamiskin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<style>:root{--gedung:url(laporan-gedung.jpg);--logo:url(laporan-kemenimipas.png);--pas:url(laporan-pemasyarakatan.png)}</style>
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light;--navy:#0c1e48;--emas:#f3bd45;--ink:#16213d;--garis:#d5dbe8;--redup:#55617f;--isi:#9a4b00;--pucat:#fff3d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Poppins,Arial,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--garis);background:#fff;border-radius:10px;padding:8px 16px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--navy)}button:disabled{opacity:.55;cursor:default}
+.utama{background:var(--emas);border-color:var(--emas);color:var(--navy)}
+input,textarea,select{width:100%;min-height:44px;border:1px solid #9aa6c0;border-radius:8px;padding:8px 12px;background:#fff}
+textarea{min-height:130px}:focus-visible{outline:3px solid #5b74a8;outline-offset:2px}
+.atas{background:var(--navy);color:#fff}
+.atas>div{max-width:1100px;margin:auto;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.atas i{width:46px;height:46px;border-radius:50%;background:#fff var(--logo) center/42px no-repeat;flex:none}
+.atas b{display:block;font-size:17px;line-height:1.3}.atas span{font-size:14px;color:#d5dbe8}
+.atas p{margin:0;flex:1 1 220px}.atas button{background:transparent;color:#fff;border-color:#5b74a8}
+main{max-width:1100px;margin:auto;padding:20px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:18px;margin:28px 0 10px}p{margin:0 0 12px}
+.coba{background:var(--pucat);padding:10px 16px;font-size:14px;text-align:center}
+.kontrol{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:16px 0}.kontrol label{flex:0 1 220px}
+label{display:block;font-size:14px;font-weight:600}label input,label textarea,label select{font-weight:400;font-size:16px;margin-top:4px}
+.daftar{list-style:none;margin:0;padding:0;border-top:1px solid var(--garis)}
+.daftar li{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--garis);flex-wrap:wrap}
+.daftar div{flex:1 1 200px}.daftar b{display:block}.daftar small{font-size:14px;color:var(--redup)}
+.st{font-size:14px;font-weight:600;border-radius:99px;padding:3px 12px;background:var(--pucat);color:var(--isi)}.st.ok{background:var(--navy);color:#fff}
+.petak{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.rutin label{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:400;font-size:16px;border-bottom:1px solid var(--garis);padding:6px 0}
+.rutin input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--navy)}
+.tambah{display:flex;gap:8px;margin-top:10px}.tambah button{flex:none}
+.foto{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.foto figure{margin:0}.foto img,.foto .muat{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:#e2e7f0;display:block}
+.foto figure input{margin:8px 0}.pilih{display:grid;place-items:center;align-content:center;text-align:center;aspect-ratio:3/2;border:2px dashed #5b74a8;border-radius:10px;cursor:pointer;color:var(--navy);padding:12px}
+.pilih input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.pilih:focus-within{outline:3px solid #5b74a8}
+.simpan{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--garis);padding:12px 0;margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pesan{font-size:15px}.salah{color:#a3180f}.awas{background:var(--pucat);border-radius:8px;padding:10px 14px;font-size:15px}
+.masuk{max-width:400px;margin:5vh auto}.masuk label{margin:14px 0}
+/* laporan */
+.bingkai{overflow:hidden;margin:0 auto 18px;box-shadow:0 1px 10px #0c1e4830}
+.hal{width:1123px;height:794px;transform-origin:0 0;position:relative;overflow:hidden;background:#fbfaf6;font-size:14px;line-height:1.35;color:var(--ink)}
+.hal *{margin:0}.hal .bg{position:absolute;inset:0;background:var(--gedung) center/cover}
+.hal>*{position:absolute}.hal .kop{left:43px;right:43px;top:30px;height:92px;border-radius:14px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 18px 0 12px;gap:14px}
+.kop i{width:78px;height:78px;border-radius:50%;background:#fff var(--logo) center/72px no-repeat;flex:none}.kop div{flex:1;font-size:13.5px}.kop div+div{text-align:right;font-size:15px}.kop em{font-style:normal;color:var(--emas);font-weight:700;font-size:21px;display:block}
+.hal h3{left:43px;top:136px;font-size:28px;color:var(--navy)}
+.isi{left:43px;right:43px;top:190px;bottom:32px;display:grid;gap:14px}
+.k{background:#fff;border:1px solid var(--garis);border-radius:9px;padding:12px 16px;overflow:hidden}
+.k h4{font-size:16px;color:var(--navy);margin-bottom:6px}
+.k.n{background:var(--navy);color:#fff}.k strong{font-size:36px;line-height:1.15;color:var(--navy)}.k.n strong{color:var(--emas)}
+.r{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--garis);padding:var(--p,6px) 5px}.r.t{background:var(--garis);font-weight:700}.r b{white-space:nowrap}
+.kos{color:var(--isi)}
+.bar{display:grid;grid-template-columns:148px 1fr 34px;gap:8px;align-items:center;padding:3.5px 0}.bar u{display:block;height:15px;background:var(--navy)}
+.hal ol{list-style:none;padding:0;counter-reset:a}.hal .u{display:flex;flex-direction:column}.hal .u ol{flex:1;min-height:0;overflow:hidden}.hal .u p{flex:1}.hal .dua ol{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-content:start}.hal h5{font-size:13.5px;color:var(--navy);margin:10px 0 3px}.hal li{counter-increment:a;display:flex;gap:11px;align-items:center;padding:var(--q,7px) 0;break-inside:avoid}
+.hal li::before{content:counter(a);flex:none;width:1.9em;height:1.9em;border-radius:50%;background:var(--emas);color:var(--navy);font-weight:700;display:grid;place-items:center}
+.ft{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--b,2),minmax(0,1fr));gap:8px 14px;height:calc(100% - 28px)}.ft div{display:flex;flex-direction:column}.ft img,.ft s{flex:1;min-height:0;width:100%;object-fit:cover;background:#e2e7f0;text-decoration:none;display:grid;place-items:center;color:#546282}.ft span{height:20px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kol{display:grid;gap:14px;min-height:0}
+@page{size:A4 landscape;margin:0}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.atas,.coba,.nocetak{display:none!important}main{max-width:none;padding:0}.bingkai{box-shadow:none;margin:0;width:297mm!important;height:209.8mm!important;break-after:page;overflow:hidden}.bingkai:last-child{break-after:auto}.hal{transform:none!important}}
+</style></head><body>
+<div id="app"><main><p>Memuat halaman.</p></main></div>
+<script>
+{
+/* ===== daftar isian: ubah di sini kalau kolom laporan berubah ===== */
+const BD={tu:'Bagian Tata Usaha',kplp:'KPLP',bina:'Bidang Pembinaan',giatja:'Bidang Kegiatan Kerja',kamtib:'Bidang Administrasi Kamtib'};
+const B={
+ kepeg:{bd:'tu',nama:'Subbagian Kepegawaian',tugas:'Urusan kepegawaian.',foto:2,kel:[['Pegawai',{pegawai:'Jumlah pegawai',hadir:'Jumlah kehadiran',cuti:'Cuti tahunan',piket:'Lepas piket',dinas:'Dinas luar'}]],
+  rutin:['Apel pagi pegawai','Penarikan data absensi harian','Pembaruan data kepegawaian','Pengurusan cuti dan kenaikan pangkat']},
+ keu:{bd:'tu',nama:'Subbagian Keuangan',tugas:'Urusan keuangan dan anggaran.',foto:2,kel:[['Anggaran (rupiah)',{pagu:'Pagu',realisasi:'Realisasi'}]],
+  rutin:['Penginputan SPM melalui SAKTI','Pengiriman berkas ke KPPN','Pencatatan realisasi anggaran','Penyusunan pertanggungjawaban belanja']},
+ umum:{bd:'tu',nama:'Subbagian Umum',tugas:'Surat-menyurat, perlengkapan, dan rumah tangga.',foto:2,kel:[['Surat',{masuk:'Surat masuk',keluar:'Surat keluar'}]],
+  rutin:['Penerimaan dan tindak lanjut surat di Srikandi','Disposisi surat masuk','Penyiapan sarana apel dan rapat','Pemeliharaan gedung dan perlengkapan','Pendataan barang milik negara']},
+ jaga:{bd:'kplp',nama:'KPLP dan Rupam I–IV',tugas:'Penjagaan dan pengawasan narapidana, pemeliharaan keamanan, dan pengawalan.',foto:4,kel:[['Petugas jaga',{pagi:'Regu pagi',siang:'Regu siang',malam:'Regu malam'}],['Pengawalan',{kawal:'Pengawalan ke luar lapas'}]],
+  rutin:['Apel serah terima regu pengamanan','Apel dan penghitungan warga binaan','Kontrol blok hunian','Kontrol dapur, area kerja, klinik, dan parkir','Pemeriksaan teralis besi dan gembok','Pemeriksaan badan, barang, dan tamu di P2U','Kontrol area luar lapas','Pengawasan pembagian makan','Pengawalan narapidana','Laporan situasi kepada pimpinan']},
+ reg:{bd:'bina',nama:'Seksi Registrasi',tugas:'Pencatatan, statistik, dan dokumentasi sidik jari narapidana.',foto:4,kel:[
+  ['Penghuni',{kapasitas:'Kapasitas',penghuni:'Jumlah penghuni',dalam:'Di dalam lapas',luar:'Di luar lapas'}],
+  ['Tahanan',{a1:'A.I',a2:'A.II',a3:'A.III',a4:'A.IV',a5:'A.V'}],
+  ['Narapidana',{b1:'B.I',b2a:'B.IIa',b2b:'B.IIb',b3:'B.III',b3s:'B.IIIs',sh:'Seumur hidup',mati:'Pidana mati'}],
+  ['Jenis tindak pidana',{korupsi:'Korupsi',umum:'Pidana umum',narkoba:'Narkoba',tppu:'Pencucian uang',tppo:'Perdagangan orang',teroris:'Terorisme'}],
+  ['Usia',{remaja:'Remaja 12–25',dewasa:'Dewasa 26–45',lansia:'Lansia 46–60',manula:'Manula 60+'}],
+  ['Rincian lain',{laki:'Laki-laki',perempuan:'Perempuan',wna:'WNA',residivis:'Residivis'}],
+  ['Di luar lapas',{ass:'ASS',bina:'Alasan pembinaan',sakit:'Sakit',sidang:'Sidang',bon:'Bon KPK'}],
+  ['Pembebasan',{murni:'Bebas murni',integrasi:'Bebas integrasi'}],['Penerimaan narapidana',{jaksa:'Dari kejaksaan / KPK',lapas:'Dari lapas / rutan lain'}],['Sidang',{daring:'Sidang daring',luring:'Sidang luring'}]],
+  rutin:['Pengurusan administrasi registrasi','Penerimaan narapidana','Pengeluaran narapidana bebas','Pengeluaran narapidana untuk sidang','Pengambilan foto dan sidik jari','Pembaruan data warga binaan di SDP','Penyusunan laporan harian data WBP','Pendaftaran kunjungan keluarga']},
+ bimkemas:{bd:'bina',nama:'Seksi Bimbingan Kemasyarakatan',tugas:'Bimbingan rohani, olahraga, pengetahuan, asimilasi, cuti, dan pelepasan narapidana.',foto:4,kel:[['Usulan integrasi dan remisi',{pb:'Usulan PB',cb:'Usulan CB / CMB',asim:'Usulan asimilasi',remisi:'Usulan remisi'}]],
+  rutin:['Pengajian dan salat berjamaah','Kebaktian warga binaan beragama Kristen','Olahraga warga binaan','Kegiatan pendidikan dan perpustakaan','Pengusulan integrasi warga binaan','Sidang TPP']},
+ rawat:{bd:'bina',nama:'Seksi Perawatan',tugas:'Kesehatan dan perawatan narapidana.',foto:4,kel:[['Kesehatan',{klinik:'Pasien klinik',inap:'Rawat inap di klinik',rujuk:'Rujukan ke rumah sakit'}],['Makanan',{porsi:'Porsi makan disajikan'}]],
+  rutin:['Pemeriksaan kesehatan di klinik','Pemberian obat','Penerimaan dan pemeriksaan bahan makanan','Pembagian makan pagi, siang, dan sore','Kebersihan dapur dan lingkungan hunian']},
+ bimker:{bd:'giatja',nama:'Seksi Bimbingan Kerja',tugas:'Petunjuk dan bimbingan latihan kerja.',foto:2,kel:[['Peserta',{bekerja:'Warga binaan yang bekerja',latih:'Peserta pelatihan'}]],
+  rutin:['Pengeluaran warga binaan yang bekerja','Bimbingan perawatan greenhouse melon','Bimbingan perawatan hidroponik','Pelatihan keterampilan']},
+ sarana:{bd:'giatja',nama:'Seksi Sarana Kerja',tugas:'Penyiapan fasilitas sarana kerja.',foto:2,kel:[['Alat kerja',{siap:'Alat siap pakai',rusak:'Alat dalam perbaikan'}]],
+  rutin:['Penyiapan alat dan bahan kerja','Pemeriksaan alat sebelum dan sesudah kerja','Perawatan mesin dan peralatan','Kebersihan area kerja']},
+ hasil:{bd:'giatja',nama:'Seksi Pengelolaan Hasil Kerja',tugas:'Pengelolaan hasil kerja.',foto:2,kel:[['Hasil',{panen:'Hasil panen (kg)',jual:'Penjualan / PNBP (rupiah)'}]],
+  rutin:['Pencatatan hasil kerja','Pengemasan dan penyimpanan hasil','Penjualan hasil kerja','Penyetoran PNBP']},
+ aman:{bd:'kamtib',nama:'Seksi Keamanan',tugas:'Jadwal tugas, perlengkapan, dan pembagian tugas pengamanan.',foto:4,kel:[['Pengamanan',{jadwal:'Petugas terjadwal',geledah:'Kamar digeledah',barang:'Barang terlarang ditemukan'}]],
+  rutin:['Penyusunan jadwal dan pembagian tugas pengamanan','Pemeriksaan perlengkapan pengamanan','Penggeledahan kamar hunian','Pemeriksaan sarana keamanan','Pendataan barang hasil penggeledahan']},
+ peltatib:{bd:'kamtib',nama:'Seksi Pelaporan dan Tata Tertib',tugas:'Penerimaan laporan harian dan berita acara, laporan berkala, dan penegakan tata tertib.',foto:4,kel:[['Laporan dan tata tertib',{ba:'Berita acara diterima',gangguan:'Gangguan kamtib',langgar:'Pelanggaran tata tertib'}]],
+  rutin:['Penerimaan laporan harian regu pengamanan','Pembuatan berita acara','Penyusunan laporan keamanan dan ketertiban','Pemeriksaan pelanggaran tata tertib','Pembinaan tata tertib warga binaan']}
+};
+const SEMUA=Object.keys(B),MIL=k=>S.bid==='admin'||S.bid===B[k].bd;
+const RP=['pagu','realisasi','jual'],TOTAL=35;
+
+/* ===== sambungan ke Google (atau versi coba tanpa server) ===== */
+/* true: data disimpan lewat backend/LaporanHarian.gs. false: versi coba tanpa server. */
+const TERPASANG=true;
+const COBA=!TERPASANG,contoh={},fotoCoba={};
+const tiruan={masuk:()=>({nama:'Admin'}),ambil:t=>contoh[t]||{},sebelumnya:(t,b)=>{const d=Object.keys(contoh).filter(x=>x<t&&contoh[x][b]).sort().pop();return d?{tanggal:d,angka:contoh[d][b].angka}:null},
+ simpan:(t,b,d)=>((contoh[t]??={})[b]={...d,waktu:'baru saja'}),unggah:(t,b,x)=>{const id='f'+Object.keys(fotoCoba).length;fotoCoba[id]='data:image/jpeg;base64,'+x;return id},foto:id=>fotoCoba[id]};
+const S={bid:COBA?'admin':'',pin:'',tgl:hariIni(),lihat:COBA?'beranda':'masuk',data:{},draf:null,form:'',petugas:''};
+const api=(f,...a)=>COBA?new Promise((o,x)=>setTimeout(()=>{try{o(structuredClone(tiruan[f](...a)))}catch(e){x(e)}},150)):fetch(window.API_URL,{method:'POST',redirect:'follow',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op:'lh.'+f,kode:S.pin,args:{bidang:S.bid,a}})})
+ .then(r=>{if(!r.ok)throw new Error('Server membalas '+r.status);return r.json()},()=>{throw new Error('Server tidak bisa dihubungi. Periksa internet, lalu coba lagi.')}).then(r=>{if(r.error)throw new Error(r.error.message);return r.data});
+
+/* ===== pembantu ===== */
+function hariIni(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+const app=document.getElementById('app'),$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tglId=t=>new Date(t+'T12:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const ada=v=>v!==undefined&&v!==null&&v!=='',fmt=v=>Number(v).toLocaleString('id-ID');
+const galat=e=>esc((e&&e.message||String(e)).replace(/^\w*Error: /,''));
+const kepala=()=>(COBA?'<div class="coba">Versi coba. Isian dan foto hilang saat halaman ditutup.</div>':'')+`<header class="atas"><div><i></i><p><b>Laporan Kinerja Harian</b><span>Lapas Kelas I Sukamiskin</span></p>${S.lihat==='beranda'?'':S.lihat==='masuk'?'':'<button id="balik">Kembali</button>'}${COBA||S.lihat!=='beranda'?'':'<button id="keluar">Keluar</button>'}</div></header>`;
+/* foto diambil paling banyak 4 sekaligus supaya server Google tidak penuh */
+let jalan=0;const antre=[],giliran=f=>new Promise((o,x)=>{antre.push(()=>f().then(o,x).finally(()=>{jalan--;lanjut()}));lanjut()}),lanjut=()=>{while(jalan<4&&antre.length){jalan++;antre.shift()()}};
+const cache={},ambilFoto=id=>cache[id]??=giliran(()=>api('foto',id)).catch(e=>{delete cache[id];throw e});
+const pasangFoto=()=>Promise.all($$('img[data-id]').map(async i=>{try{i.src=await ambilFoto(i.dataset.id);await i.decode()}catch{i.alt='Foto gagal dimuat';i.dataset.gagal=1}}));
+const ubah=()=>S.draf&&S.draf.ubah;
+
+/* ===== tampilan ===== */
+function gambar(){({masuk:vMasuk,beranda:vBeranda,isi:vIsi,laporan:vLaporan})[S.lihat]();
+ const b=$('#balik');if(b)b.onclick=()=>{if(ubah()&&!b.dataset.y){b.dataset.y=1;b.textContent='Buang isian yang belum disimpan?';return}S.draf=null;ke('beranda')};
+ const k=$('#keluar');if(k)k.onclick=()=>{S.pin=S.bid=S.petugas='';S.data={};ke('masuk')}}
+function ke(v){S.lihat=v;gambar();scrollTo(0,0)}
+
+function vMasuk(){app.innerHTML=kepala()+`<main><form class="masuk"><h1>Masuk</h1><p>Pilih bidang, lalu masukkan PIN bidang.</p>
+ <label>Bidang<select id="bidang">${Object.entries({...BD,admin:'Admin (semua bidang)'}).map(([k,b])=>`<option value="${k}">${b}</option>`).join('')}</select></label>
+ <label>PIN<input id="pin" autocomplete="one-time-code" type="password" inputmode="numeric" maxlength="12" required></label><button class="utama">Masuk</button> <p class="pesan salah" id="ps" role="alert"></p></form></main>`;
+ $('form').onsubmit=async e=>{e.preventDefault();const t=$('form button');t.disabled=true;S.bid=$('#bidang').value;S.pin=$('#pin').value;try{await api('masuk');S.lihat='beranda';await muat()}catch(x){$('#ps').innerHTML=galat(x);t.disabled=false}}}
+
+async function muat(){const t=S.tgl;try{const d=await api('ambil',t);if(t!==S.tgl)return;S.data=d||{};S.err=''}catch(e){S.data={};S.err=galat(e)}gambar()}
+
+function vBeranda(){const n=Object.keys(B).filter(k=>S.data[k]).length;
+ app.innerHTML=kepala()+`<main><h1>${n===SEMUA.length?'Semua seksi sudah mengisi':`${n} dari ${SEMUA.length} seksi sudah mengisi`}</h1><p>${tglId(S.tgl)}</p>${S.err?`<p class="salah">Data gagal dimuat. ${S.err}</p>`:''}
+ <div class="kontrol"><label>Tanggal laporan<input type="date" id="tgl" value="${S.tgl}"></label><button class="utama" id="lap">Lihat laporan</button></div>
+ ${Object.entries(BD).map(([g,t])=>`<h2>${t}</h2><ul class="daftar">${SEMUA.filter(k=>B[k].bd===g).map(k=>{const b=B[k],d=S.data[k];return `<li><div><b>${b.nama}</b><small>${d?`${d.foto.length} foto, disimpan ${esc(d.waktu)}${d.petugas?' oleh '+esc(d.petugas):''}`:b.tugas}</small></div><span class="st ${d?'ok':''}">${d?'Terisi':'Belum diisi'}</span>${MIL(k)?`<button data-b="${k}" aria-label="${d?'Ubah':'Isi'} ${b.nama}">${d?'Ubah':'Isi'}</button>`:''}</li>`}).join('')}</ul>`).join('')}</main>`;
+ $('#tgl').onchange=e=>{if(e.target.value){S.tgl=e.target.value;muat()}};$('#lap').onclick=()=>ke('laporan');
+ $$('[data-b]').forEach(x=>{x.disabled=!!S.err;x.onclick=()=>{S.form=x.dataset.b;const d=S.data[S.form];S.draf=d?structuredClone(d):{angka:{},kegiatan:[],foto:[]};S.draf.petugas=S.petugas||S.draf.petugas||'';ke('isi')}})}
+
+function vIsi(){const k=S.form,b=B[k],d=S.draf,lain=d.kegiatan.filter(x=>!b.rutin.includes(x));
+ app.innerHTML=kepala()+`<main><h1>${b.nama}</h1><p>${BD[b.bd]}, ${tglId(S.tgl)}</p>
+ ${k==='reg'?`<label>Tempel teks laporan WA<textarea id="wa" placeholder="LAPORAN HARIAN DATA WBP LAPAS KELAS I SUKAMISKIN ..."></textarea></label><p style="margin-top:10px"><button id="baca">Isi angka dari teks</button></p><p id="hasil" class="pesan" role="status"></p>`:'<p><button id="salin">Salin angka hari sebelumnya</button> <span id="hasil" class="pesan" role="status"></span></p>'}
+ ${b.kel.map(([j,f])=>`<h2>${j}</h2><div class="petak">${Object.entries(f).map(([i,l])=>`<label>${l}<input id="a-${i}" data-a="${i}" inputmode="numeric" value="${ada(d.angka[i])?fmt(d.angka[i]):''}"></label>`).join('')}</div>`).join('')}
+ <div id="awas"></div>
+ ${b.rutin.length?`<h2>Kegiatan yang dilakukan</h2><p>Centang yang benar-benar dilakukan hari ini.</p><div class="rutin">${[...b.rutin,...lain].map((t,i)=>`<label><input type="checkbox" id="g-${i}" value="${esc(t)}" ${d.kegiatan.includes(t)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
+ <div class="tambah"><input id="baru" maxlength="200" placeholder="Kegiatan lain" aria-label="Kegiatan lain"><button id="tbh">Tambah</button></div>`:''}
+ ${b.foto?`<h2>Foto kegiatan (${d.foto.length} dari ${b.foto})</h2><div class="foto">${d.foto.map((f,i)=>`<figure><img data-id="${esc(f.id)}" alt="Foto ${i+1}"><input id="k-${i}" data-k="${i}" maxlength="80" value="${esc(f.ket)}" placeholder="Keterangan foto" aria-label="Keterangan foto ${i+1}"><button data-h="${i}">Hapus foto</button></figure>`).join('')}
+ ${d.foto.length<b.foto?`<label class="pilih"><input type="file" id="berkas" accept="image/*" multiple><span id="pt">Pilih foto</span></label>`:''}</div>`:''}
+ <h2>Petugas</h2><label style="max-width:360px">Nama pengisi<input id="petugas" maxlength="60" value="${esc(d.petugas)}"></label>
+ <div class="simpan"><button class="utama" id="smp">Simpan laporan</button><span id="ps" class="pesan" role="status"></span></div></main>`;
+ const tanda=()=>{d.ubah=true};
+ $$('[data-a]').forEach(e=>{e.oninput=()=>{const v=e.value.replace(/\D/g,'').slice(0,15);if(v==='')delete d.angka[e.dataset.a];else d.angka[e.dataset.a]=Number(v);tanda();awas()};e.onblur=()=>{const v=d.angka[e.dataset.a];e.value=ada(v)?fmt(v):''}});
+ $$('.rutin input').forEach(e=>e.onchange=()=>{d.kegiatan=$$('.rutin input:checked').map(x=>x.value);tanda()});
+ const tbh=$('#tbh');if(tbh){const f=()=>{const v=$('#baru').value.trim();if(!v)return;if(!d.kegiatan.includes(v))d.kegiatan.push(v);tanda();ulang();$('#baru').focus()};tbh.onclick=f;$('#baru').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f()}}}
+ $$('[data-k]').forEach(e=>e.oninput=()=>{d.foto[e.dataset.k].ket=e.value;tanda()});
+ $$('[data-h]').forEach(e=>e.onclick=()=>{d.foto.splice(e.dataset.h,1);tanda();ulang()});
+ $('#petugas').oninput=e=>{d.petugas=S.petugas=e.target.value;tanda()};
+ const bk=$('#berkas');if(bk)bk.onchange=()=>kirimFoto([...bk.files],d,k,S.tgl);
+ const sl=$('#salin');if(sl)sl.onclick=async()=>{sl.disabled=true;try{const r=await api('sebelumnya',S.tgl,k);if(S.draf!==d)return;if(r){d.angka={...r.angka};tanda();ulang();$('#hasil').textContent='Disalin dari '+tglId(r.tanggal)+'. Sesuaikan yang berubah.'}else $('#hasil').textContent='Belum ada data hari sebelumnya.'}catch(e){$('#hasil').innerHTML=galat(e)}if($('#salin'))$('#salin').disabled=false};
+ const bc=$('#baca');if(bc)bc.onclick=()=>{const r=bacaWA($('#wa').value),n=Object.keys(r.angka).length;if(!n){$('#hasil').textContent='Angka tidak ditemukan. Tempel teks laporan WA secara utuh.';return}d.angka={...d.angka,...r.angka};tanda();ulang();$('#hasil').textContent=`${n} dari ${TOTAL} angka statistik terisi. Pembebasan, penerimaan, dan sidang diisi manual.`+(r.tgl&&r.tgl!==S.tgl?` Perhatian: teks ini bertanggal ${tglId(r.tgl)}, sedangkan laporan ini ${tglId(S.tgl)}.`:'')};
+ $('#smp').onclick=async()=>{const t=$('#smp');t.disabled=true;$('#ps').className='pesan';$('#ps').textContent=S.unggah?'Tunggu foto selesai diunggah.':'Menyimpan.';if(S.unggah){t.disabled=false;return}
+  try{const {ubah:_,waktu:__,...x}=d;S.data[k]=await api('simpan',S.tgl,k,x);S.draf=null;ke('beranda')}catch(e){$('#ps').className='pesan salah';$('#ps').innerHTML='Belum tersimpan. '+galat(e);t.disabled=false}};
+ awas();pasangFoto();
+ function awas(){if(k!=='reg')return;const a=d.angka,j=(...x)=>x.reduce((s,i)=>s+(a[i]||0),0),p=a.penghuni,s=[];if(ada(p)){[['Tahanan dan narapidana',j('a1','a2','a3','a4','a5','b1','b2a','b2b','b3','b3s','sh','mati')],['Di dalam dan di luar lapas',j('dalam','luar')],['Jenis tindak pidana',j('korupsi','umum','narkoba','tppu','tppo','teroris')],['Kategori usia',j('remaja','dewasa','lansia','manula')],['Jenis kelamin',j('laki','perempuan')]].forEach(([l,v])=>{if(v!==p)s.push(`${l}: ${v}, seharusnya ${p}`)});const l=j('ass','bina','sakit','sidang','bon');if(ada(a.luar)&&l!==a.luar)s.push(`Rincian di luar lapas: ${l}, seharusnya ${a.luar}`)}
+  $('#awas').innerHTML=s.length?`<div class="awas" style="margin-top:16px"><b>Jumlah belum cocok</b><br>${s.join('<br>')}</div>`:''}}
+function ulang(){const y=scrollY,w=$('#wa')?.value;vIsi();const b=$('#balik');b.onclick=()=>{if(ubah()&&!b.dataset.y){b.dataset.y=1;b.textContent='Buang isian yang belum disimpan?';return}S.draf=null;ke('beranda')};if(w)$('#wa').value=w;scrollTo(0,y)}
+
+async function kirimFoto(fs,d,k,t){S.unggah=true;const gagal=[];
+ for(const f of fs.slice(0,B[k].foto-d.foto.length)){if(S.draf!==d)break;const p=$('#pt');if(p)p.textContent='Mengunggah '+f.name;
+  try{const u=await kecilkan(f),id=await api('unggah',t,k,u.split(',')[1]);cache[id]=Promise.resolve(u);d.foto.push({id,ket:''});d.ubah=true}catch(e){gagal.push(esc(f.name)+': '+galat(e))}}
+ S.unggah=false;if(S.draf===d&&S.lihat==='isi'){ulang();if(gagal.length){$('#ps').className='pesan salah';$('#ps').innerHTML=gagal.join('<br>')}}}
+async function kecilkan(f){let g;try{g=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{throw new Error('Format foto tidak didukung. Pakai JPG atau PNG.')}
+ const s=Math.min(1,1600/Math.max(g.width,g.height)),c=document.createElement('canvas');c.width=g.width*s;c.height=g.height*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(g,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+
+function bacaWA(t){t=t.replace(/\r/g,'').replace(/\*/g,'');const a={},L={kapasitas:'KAPASITAS',penghuni:'JUMLAH PENGHUNI',dalam:'DI DALAM[^:\\n]*',luar:'DI LUAR[^:\\n]*',a1:'AI',a2:'AII',a3:'AIII',a4:'AIV',a5:'AV',b1:'BI',b2a:'BIIa',b2b:'BIIb',b3:'BIII',b3s:'BIIIs',sh:'SH',mati:'Pidana Mati',korupsi:'Korupsi',umum:'Pidana umum',narkoba:'Narkoba',tppu:'Pencucian uang',tppo:'Perdagangan[^:\\n]*',teroris:'Teroris\\w*',wna:'W ?N ?A',laki:'LAKI-LAKI',perempuan:'PEREMPUAN',remaja:'REMAJA[^:\\n]*',dewasa:'DEWASA[^:\\n]*',lansia:'LANSIA[^:\\n]*',manula:'MANULA[^:\\n]*',sakit:'SAKIT',bon:'BON\\s+KPK',sidang:'SIDANG',ass:'ASS',bina:'Pengeluaran dengan alasan pembinaan'};
+ const n=x=>x==='-'?0:Number(x.replace(/\./g,''));
+ for(const k in L){const m=t.match(new RegExp('^[ \\t-]*'+L[k]+'[ \\t]*[:=][ \\t]*([\\d.]+|-)','mi'));if(m)a[k]=n(m[1])}
+ const r=t.match(/Residivis[\s\S]{0,40}?Jumlah\s*[=:]\s*([\d.]+|-)/i);if(r)a.residivis=n(r[1]);
+ const s=t.match(/^[ \t-]*ASS[ \t]*:[^\n]*\n((?:[ \t]*\d+\.[^\n]*\n?)*)/mi);if(s&&a.ass)a.ass-=(s[1].match(/\(\s*(blm|belum)\s*ke\s*luar/gi)||[]).length;
+ const bl='januari februari maret april mei juni juli agustus september oktober november desember'.split(' '),h=t.match(/(\d{1,2})\s+([a-z]+)\s+(20\d\d)/i),i=h?bl.indexOf(h[2].toLowerCase()):-1;
+ return{angka:a,tgl:i<0?'':`${h[3]}-${String(i+1).padStart(2,'0')}-${h[1].padStart(2,'0')}`}}
+
+/* ===== laporan ===== */
+function vLaporan(){const D=S.data,A=k=>D[k]?.angka||{},v=(k,i,s='')=>{const x=A(k)[i];return ada(x)?(RP.includes(i)?'Rp ':'')+fmt(x)+s:'<span class="kos">Belum diisi</span>'};
+ const r=(l,x,t='')=>`<div class="r ${t}"><span>${l}</span><b>${x}</b></div>`,rr=(k,g)=>Object.entries(B[k].kel[g][1]).map(([i,l])=>r(l,v(k,i))).join('');
+ const w=A('reg'),j=(...x)=>x.some(i=>ada(w[i]))?fmt(x.reduce((s,i)=>s+(w[i]||0),0)):'<span class="kos">Belum diisi</span>';
+ const bars=g=>{const f=Object.entries(B.reg.kel[g][1]),m=Math.max(1,...f.map(([i])=>w[i]||0));return f.map(([i,l])=>`<div class="bar"><span>${l}</span><u style="width:${(w[i]||0)/m*100}%"></u><b>${ada(w[i])?fmt(w[i]):'–'}</b></div>`).join('')};
+ const hal=(t,x)=>`<div class="bg" style="opacity:.07"></div><div class="kop"><i></i><div>KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN RI<br>KANTOR WILAYAH DITJENPAS JAWA BARAT<br><b>LEMBAGA PEMASYARAKATAN KELAS I SUKAMISKIN</b></div><div><em>LAPORAN KINERJA HARIAN</em>${tglId(S.tgl)}</div></div><h3>${t}</h3>${x}`;
+ const ol=k=>{const g=D[k]?.kegiatan||[];return g.length?`<ol data-n="${B[k].nama}">${g.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:'<p class="kos">Belum diisi</p>'};
+ const grid=(k,st='')=>{const f=D[k]?.foto||[];return f.length?`<div class="ft" style="--b:${f.length>2?2:1};${f.length<2?'grid-template-columns:1fr;':''}${st}">${f.map(x=>`<div><img data-id="${esc(x.id)}" alt="${esc(x.ket)}"><span>${esc(x.ket)}</span></div>`).join('')}</div>`:`<div class="ft" style="--b:1;grid-template-columns:1fr;${st}"><div><s>Belum ada foto</s></div></div>`};
+ const keg=k=>`<div class="k u"><h4>Uraian kegiatan</h4>${ol(k)}</div>`,ft=k=>`<div class="k"><h4>Dokumentasi kegiatan</h4>${grid(k)}</div>`;
+ const semua=k=>B[k].kel.map((_,g)=>rr(k,g)).join('');
+ const kolom=(k,tinggi,x='')=>`<div class="k u ${tinggi>150?'dua':''}" style="--p:4px"><h4>${B[k].nama}</h4>${semua(k)}${x}<h5>Uraian kegiatan</h5>${ol(k)}<h5>Dokumentasi</h5>${grid(k,`height:${tinggi}px;flex:none`)}</div>`;
+ const baris=(n,x)=>`<div class="isi" style="grid-template:minmax(0,1fr)/repeat(${n},minmax(0,1fr))">${x}</div>`;
+ const hu=ada(w.penghuni)&&w.kapasitas?w.penghuni/w.kapasitas*100:null,tu=A('keu'),ps=ada(tu.realisasi)&&tu.pagu?(tu.realisasi/tu.pagu*100).toLocaleString('id-ID',{maximumFractionDigits:2})+' %':'<span class="kos">Belum diisi</span>';
+ const H=[`<div class="bg"></div>
+  <div style="left:53px;top:43px;display:flex;gap:12px;align-items:center;font-size:16px;color:var(--navy)"><i style="width:82px;height:82px;background:var(--logo) center/contain no-repeat"></i><i style="width:86px;height:82px;background:var(--pas) center/contain no-repeat"></i><span>KEMENTERIAN IMIGRASI DAN PEMASYARAKATAN RI<br>KANTOR WILAYAH DITJENPAS JAWA BARAT<br><b>LEMBAGA PEMASYARAKATAN KELAS I SUKAMISKIN</b></span></div>
+  <div style="left:53px;top:165px;font-size:58px;line-height:1.2;font-weight:700;color:var(--navy)">Laporan Kinerja Harian<br>Lapas Kelas I Sukamiskin</div><div style="left:53px;bottom:43px;background:var(--emas);color:var(--navy);font-weight:700;font-size:21px;border-radius:10px;padding:11px 28px">${tglId(S.tgl)}</div>`,
+ hal('Statistik warga binaan pemasyarakatan',`<div class="isi" style="grid-template:92px 50px minmax(0,1fr)/repeat(12,minmax(0,1fr))">${[['Jumlah penghuni','penghuni'],['Kapasitas','kapasitas'],['Di dalam lapas','dalam'],['Di luar lapas','luar']].map(([l,i],n)=>`<div class="k ${n?'':'n'}" style="grid-column:span 3">${l}<br>${ada(w[i])?`<strong>${fmt(w[i])}</strong> orang`:'<span class="kos">Belum diisi</span>'}</div>`).join('')}
+  <div class="k" style="grid-column:span 12;display:flex;align-items:center;gap:20px"><b>Tingkat hunian ${hu===null?'–':hu.toLocaleString('id-ID',{maximumFractionDigits:1})+'%'}</b><div style="flex:1;height:18px;border-radius:9px;background:var(--garis);overflow:hidden"><div style="height:100%;width:${Math.min(100,hu||0)}%;background:var(--emas)"></div></div><span>${hu===null?'':hu>100?`Over kapasitas ${fmt(w.penghuni-w.kapasitas)} orang`:`Tidak over kapasitas, tersisa ${fmt(w.kapasitas-w.penghuni)}`}</span></div>
+  <div class="k" style="grid-column:span 4;--p:2px"><h4>Tipologi</h4>${rr('reg',1).replace(/<span>A/g,'<span>Tahanan A')}${r('Jumlah tahanan',j('a1','a2','a3','a4','a5'),'t')}${rr('reg',2).replace(/<span>B\./g,'<span>Narapidana B.')}${r('Jumlah narapidana',j('b1','b2a','b2b','b3','b3s','sh','mati'),'t')}</div>
+  <div class="k" style="grid-column:span 5"><h4>Jenis tindak pidana</h4>${bars(3)}<h4 style="margin-top:10px">Kategori usia</h4>${bars(4)}</div>
+  <div class="k" style="grid-column:span 3;--p:3.5px"><h4>Rincian lain</h4>${rr('reg',5)}<h4 style="margin-top:12px">Di luar lapas</h4>${rr('reg',6)}${r('Jumlah',j('ass','bina','sakit','sidang','bon'),'t')}</div></div>`),
+ hal('Bagian Tata Usaha',baris(3,kolom('kepeg',130)+kolom('keu',130,r('Persentase',ps))+kolom('umum',130))),
+ hal('Kesatuan Pengamanan Lapas (KPLP)',`<div class="isi" style="grid-template:minmax(0,1fr)/minmax(0,475px) minmax(0,1fr)">${keg('jaga')}<div class="kol" style="grid-template-rows:minmax(0,1fr) 184px">${ft('jaga')}<div class="k" style="--p:6px"><h4>Petugas jaga dan pengawalan</h4>${semua('jaga')}</div></div></div>`),
+ hal('Bidang Pembinaan: Seksi Registrasi',`<div class="isi" style="grid-template:116px minmax(0,1fr)/repeat(24,minmax(0,1fr))">${B.reg.kel.slice(7).map(([l],g)=>`<div class="k" style="grid-column:span 8"><h4>${l}</h4>${rr('reg',g+7)}</div>`).join('')}<div style="grid-column:span 11;display:grid;min-height:0">${keg('reg')}</div><div style="grid-column:span 13;display:grid;min-height:0">${ft('reg')}</div></div>`),
+ hal('Bidang Pembinaan: Bimkemas dan Perawatan',baris(2,kolom('bimkemas',235)+kolom('rawat',235))),
+ hal('Bidang Kegiatan Kerja',baris(3,kolom('bimker',130)+kolom('sarana',130)+kolom('hasil',130))),
+ hal('Bidang Administrasi Keamanan dan Tata Tertib',baris(2,kolom('aman',235)+kolom('peltatib',235))),
+ `<div style="inset:0;background:var(--navy)"></div><div class="bg" style="opacity:.16"></div><i style="left:510px;top:75px;width:104px;height:104px;border-radius:50%;background:#fff var(--logo) center/96px no-repeat"></i><div style="left:0;right:0;top:195px;text-align:center;color:#fff"><div style="font-size:62px;font-weight:700">Terima kasih</div><div style="font-size:24px;font-weight:700;color:var(--emas)">Lembaga Pemasyarakatan Kelas I Sukamiskin</div><div style="font-size:16px;margin-top:8px">Jl. A.H. Nasution No. 114, Kota Bandung, Jawa Barat</div><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:18px;padding:50px 90px">${[['Pengaduan (WhatsApp)','0812-1254-2525'],['Instagram','@lapassukamiskin'],['X','@lapasssuka'],['Facebook','Lapas Kelas I Sukamiskin Bandung'],['YouTube','Lapas Sukamiskin']].map(([a,b],i)=>`<div style="width:${i<3?290:370}px;border:1px solid var(--emas);border-radius:9px;background:var(--navy);padding:13px"><span style="color:var(--garis)">${a}</span><br><b style="font-size:17px">${b}</b></div>`).join('')}</div></div>`];
+ const kur=SEMUA.filter(k=>!D[k]).map(k=>B[k].nama);
+ app.innerHTML=kepala()+`<main><div class="nocetak"><h1>Laporan ${tglId(S.tgl)}</h1>${kur.length?`<p class="awas">Belum mengisi: ${kur.join(', ')}.</p>`:''}<p><button class="utama" id="cetak" disabled>Memuat foto</button> Di jendela cetak, pilih Simpan sebagai PDF.</p></div><section id="lbr">${H.map(h=>`<div class="bingkai"><div class="hal">${h}</div></div>`).join('')}</section></main>`;
+ muatkan();skala();pasangFoto().then(()=>{const c=$('#cetak');if(!c)return;c.disabled=false;const g=$$('img[data-gagal]').length;c.textContent=g?`Cetak (${g} foto gagal dimuat)`:'Cetak atau simpan PDF';c.onclick=()=>print()})}
+/* mengecilkan uraian yang panjang supaya muat di halaman */
+function muatkan(){const pj=[];$$('.hal ol').forEach(o=>{let f=14;while(o.scrollHeight>o.clientHeight+1&&f>10){f-=.5;o.style.fontSize=f+'px';o.style.setProperty('--q',Math.max(1,(f-9.5)*1.2)+'px')}if(o.scrollHeight>o.clientHeight+1)pj.push(o.dataset.n)});
+ if(pj.length)$('.nocetak').insertAdjacentHTML('beforeend',`<p class="awas">Uraian terlalu panjang dan terpotong: ${pj.join(', ')}. Persingkat kegiatannya.</p>`)}
+function skala(){const l=$('#lbr');if(!l)return;const s=Math.min(1,l.clientWidth/1123);$$('.bingkai').forEach(b=>{b.style.width=1123*s+'px';b.style.height=794*s+'px';b.firstElementChild.style.transform=`scale(${s})`})}
+addEventListener('resize',skala);
+addEventListener('beforeunload',e=>{if(ubah())e.preventDefault()});
+
+if(S.lihat==='masuk')gambar();else muat();
+}
+</script></body></html>
