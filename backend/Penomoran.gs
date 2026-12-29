@@ -3,8 +3,9 @@
  *
  * Pemasangan:
  *  1. Tambahkan berkas ini sebagai Penomoran.gs di proyek Apps Script.
- *  2. Di Kode.gs, dalam api(), tambahkan satu baris sebelum pemeriksaan 'kirimform' (lihat backend/Kode.penomoran.diff).
- *  3. Terapkan > Kelola deployment > edit > Versi baru (URL tetap).
+ *  2. Ubah Kode.gs sesuai backend/Kode.penomoran.diff.
+ *  3. Isi Script property KODE_NOMOR dengan kode akses khusus nomor surat. Jangan tulis nilainya di repo ini.
+ *  4. Terapkan > Kelola deployment > edit > Versi baru (URL tetap).
  *
  * Nomor urut dihitung di sini, di dalam kunci skrip, supaya dua orang tidak mendapat nomor yang sama.
  * Urutan dihitung per kode surat per tahun. Nomor surat yang dihapus tidak dipakai ulang.
@@ -19,11 +20,14 @@ var NOMOR_KOLOM = ['id', 'tanggal', 'kode', 'urut', 'nomor', 'alamat', 'perihal'
 var MASUK_KOLOM = ['id', 'diterima', 'agenda', 'nomor', 'tanggal', 'asal', 'perihal', 'dibuat'];
 var NOMOR_BARU = '2026'; // mulai tahun ini semua kode dimulai dari 1, kecuali nomor terakhirnya diisi. Tahun sebelumnya wajib diisi dulu.
 
+// Editor boleh semua. Kode khusus nomor surat (KODE_NOMOR) tidak bisa menghapus atau mengatur nomor terakhir.
+var NOMOR_IZIN = { viewer: ['nomorlist', 'nomormasuklist'], nomor: ['nomorlist', 'nomormasuklist', 'nomorbuat', 'nomorubah', 'nomormasukbuat', 'nomormasukubah'] };
+
 function nomorSalah_(m) { return { error: { code: 'invalid_argument', message: m } }; }
 
 function penomoran_(op, a, role) {
   a = a || {};
-  if (role !== 'editor' && (role !== 'viewer' || op !== 'nomorlist' && op !== 'nomormasuklist')) return { error: { code: 'not_granted', message: 'Kode ini tidak bisa mengambil atau mengubah nomor surat.' } };
+  if (role !== 'editor' && (NOMOR_IZIN[role] || []).indexOf(op) < 0) return { error: { code: 'not_granted', message: 'Kode ini tidak punya izin untuk tindakan ini di menu nomor surat.' } };
   if (op === 'nomorlist') return nomorList_(a);
   if (op === 'nomormasuklist') return masukList_(a);
   var f = { nomorbuat: nomorBuat_, nomoratur: nomorAtur_, nomorubah: nomorUbah_, nomorhapus: nomorHapus_, nomormasukbuat: masukBuat_, nomormasukubah: masukUbah_, nomormasukhapus: masukHapus_ }[op];

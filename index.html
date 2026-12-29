@@ -585,10 +585,11 @@ window.PEMBACA_URL = 'https://claude.ai/artifact/CVCErEk8gzB9wXBQWebYny';
   };
   Store.login = Store.loginKode;
   Store.logout = async function () { ls('kode', null); kode = ''; role = ''; };
-  Store.email = function () { return role === 'editor' ? 'Kode editor' : role === 'sidang' ? 'Kode agenda sidang' : 'Kode lihat saja'; };
+  Store.email = function () { return role === 'editor' ? 'Kode editor' : role === 'sidang' ? 'Kode agenda sidang' : role === 'nomor' ? 'Kode nomor surat' : 'Kode lihat saja'; };
   Store.canWrite = function () { return role === 'editor'; };
   Store.p2u = function () { return role === 'p2u'; };
   Store.sidangOnly = function () { return role === 'sidang'; };
+  Store.nomorOnly = function () { return role === 'nomor'; };
   /* Surat panggilan sidang: berkas dipecah jadi potongan base64 dan disimpan di server (op 'suratput' dan 'suratget') */
   Store.suratPut = async function (id, blob, onProgress) {
     var b64 = await toB64(blob), SZ = 40000, total = Math.max(1, Math.ceil(b64.length / SZ));
@@ -865,10 +866,11 @@ window.PEMBACA_URL = 'https://claude.ai/artifact/CVCErEk8gzB9wXBQWebYny';
     if (S.meta) f.append(h('span', { class: 'chip', text: 'Excel SDP ' + fmtAt(S.meta.at) }));
   }
   function sdgOnly() { return !!(window.Store && window.Store.sidangOnly && window.Store.sidangOnly()); }
+  function nomOnly() { return !!(window.Store && window.Store.nomorOnly && window.Store.nomorOnly()); }
   function visTabs() { if (p2u()) return TABS.filter(function (t) { return t[0] === 'agenda'; }); if (sdgOnly()) return TABS.filter(function (t) { return t[0] === 'sidang'; }); return TABS.filter(function (t) { return (t[0] !== 'unggah' && t[0] !== 'laporan' && t[0] !== 'kirim') || wr(); }); }
   function nav() {
     var n = clear(document.getElementById('nav'));
-    if (p2u() || sdgOnly()) { n.append(h('button', { role: 'tab', 'aria-selected': 'true' }, p2u() ? 'Agenda' : 'Agenda sidang')); var bb = document.getElementById('bnav'); if (bb) bb.hidden = true; return; }
+    if (p2u() || sdgOnly() || nomOnly()) { n.append(h('button', { role: 'tab', 'aria-selected': 'true' }, p2u() ? 'Agenda' : nomOnly() ? 'Nomor surat' : 'Agenda sidang')); var bb = document.getElementById('bnav'); if (bb) bb.hidden = true; return; }
     var vis = visTabs(), utama = BOTTOM.map(function (k) { return vis.filter(function (t) { return t[0] === k; })[0]; }).filter(Boolean);
     var sisa = vis.filter(function (t) { return BOTTOM.indexOf(t[0]) < 0; });
     utama.forEach(function (t) {
@@ -2781,6 +2783,7 @@ function bukaLepas(e) {
   // kode: pilihan pengguna per baris perihal, mengalahkan saran. data: jawaban nomorlist terakhir.
   // hal: '' = halaman pilihan, 'masuk' atau 'keluar'.
   var nom = { hal: '', teks: '', alamat: '', kode: {}, antre: null, sibuk: false, msg: '', kind: '', hasil: null, q: '', bulan: '', fk: '', edit: '', ed: null, atur: null, aturMsg: '', aturKind: '', data: null, dataErr: '', minta: 0, timer: 0 };
+  function bisaNomor() { return wr() || nomOnly(); } // kode khusus nomor surat: ambil, catat, dan ubah, tanpa hapus dan tanpa pengaturan
   function drawNom() { if (ui.tab === 'nomor') render(); }
   function barisTeks(t) { return String(t || '').split(/\r?\n/).map(nm).filter(Boolean); }
   function namaKode(k) { return (window.KODE_ARSIP || {})[k] || ''; }
@@ -2912,7 +2915,7 @@ function bukaLepas(e) {
     function aksi(x) {
       if (x.id !== nom.edit) {
         var s = h('button', { class: 'ghost', type: 'button', text: 'Salin', 'aria-label': 'Salin nomor ' + x.nomor, onclick: function () { salin(x.nomor, s); } });
-        return [s, h('button', { class: 'ghost', type: 'button', text: 'Ubah', 'aria-label': 'Ubah surat nomor ' + x.nomor, onclick: function () { nom.edit = x.id; nom.ed = { tgl: x.tgl, ket: x.ket, alamat: x.alamat, cat: x.cat }; gambar(); } }), hapus(x)];
+        return [s, h('button', { class: 'ghost', type: 'button', text: 'Ubah', 'aria-label': 'Ubah surat nomor ' + x.nomor, onclick: function () { nom.edit = x.id; nom.ed = { tgl: x.tgl, ket: x.ket, alamat: x.alamat, cat: x.cat }; gambar(); } }), wr() ? hapus(x) : null];
       }
       return [h('button', { class: 'btn pri', type: 'button', text: 'Simpan', onclick: function (e) {
         var b = e.currentTarget; b.disabled = true;
@@ -2928,7 +2931,7 @@ function bukaLepas(e) {
         { h: 'Nomor', f: function (x) { return h('span', { class: 'mono nno', text: x.nomor }); } },
         { h: 'Alamat surat', f: function (x) { return x.id === nom.edit ? inp('alamat', 'text', 'Alamat surat') : x.alamat; } },
         { h: 'Perihal', f: function (x) { return x.id === nom.edit ? [inp('ket', 'text', 'Perihal'), inp('cat', 'text', 'Keterangan')] : [x.ket, x.cat ? h('div', { class: 'faint', text: x.cat }) : null]; } },
-        { h: '', c: 'ns', f: aksi }
+        { h: '', c: nomOnly() ? '' : 'ns', f: aksi }
       ], rows, null, true) : empty(D.semua ? 'Tidak ada yang cocok' : 'Buku nomor masih kosong', D.semua ? 'Ubah kata pencarian atau saringannya.' : 'Nomor yang sudah diambil akan tampil di sini.'));
       if (D.total > rows.length) isi.append(h('div', { class: 'note', text: 'Menampilkan ' + rows.length + ' terbaru dari ' + D.total + '. Pakai pencarian atau bulan untuk mempersempit.' }));
       if (aid && document.getElementById(aid)) document.getElementById(aid).focus();
@@ -2986,7 +2989,7 @@ function bukaLepas(e) {
         clearTimeout(tm); b.disabled = true;
         window.Store.nomor('nomormasukhapus', { id: x.id }).then(muatMasuk).catch(function (er) { b.disabled = false; banner('Gagal menghapus: ' + errText(er), 'bad'); });
       });
-      return [h('button', { class: 'ghost', type: 'button', text: 'Ubah', 'aria-label': 'Ubah surat masuk agenda ' + x.agenda, onclick: function () { msk.ed = Object.assign({}, x); gambar(); } }), b];
+      return [h('button', { class: 'ghost', type: 'button', text: 'Ubah', 'aria-label': 'Ubah surat masuk agenda ' + x.agenda, onclick: function () { msk.ed = Object.assign({}, x); gambar(); } }), wr() ? b : null];
     }
     function gambar() {
       var D = msk.data, rows = D.surat;
@@ -2998,7 +3001,7 @@ function bukaLepas(e) {
         { h: 'Nomor dan tanggal surat', f: function (x) { return diubah(x) ? [inp('nomor', 'text', 'Nomor surat'), inp('tgl', 'date', 'Tanggal surat')] : [x.nomor, x.tgl ? h('div', { class: 'faint', text: P.tglID(x.tgl) }) : null]; } },
         { h: 'Perihal', f: function (x) { return diubah(x) ? inp('ket', 'text', 'Perihal') : x.ket; } }
       ];
-      if (wr()) kolom.push({ h: '', c: 'ns', f: aksi });
+      if (bisaNomor()) kolom.push({ h: '', c: nomOnly() ? '' : 'ns', f: aksi });
       clear(isi).append(rows.length ? table(kolom, rows, null, true) : empty(D.semua ? 'Tidak ada yang cocok' : 'Belum ada surat masuk', D.semua ? 'Ubah kata pencariannya.' : 'Surat yang dicatat akan tampil di sini.'));
       if (D.total > rows.length) isi.append(h('div', { class: 'note', text: 'Menampilkan ' + rows.length + ' terbaru dari ' + D.total + '. Pakai pencarian untuk mempersempit.' }));
     }
@@ -3015,9 +3018,9 @@ function bukaLepas(e) {
       if (nom.hal === 'masuk' && !msk.sibuk && !msk.ed) muatMasuk();
     }, 20000);
     function pilihan(hal, judul, ket) { return h('button', { type: 'button', class: 'card npil', id: 'nom-ke-' + hal, onclick: function () { bukaNomor(hal); } }, h('b', { text: judul }), h('span', { text: ket })); }
-    if (!nom.hal) return h('div', { class: 'nomor npilih' }, pilihan('masuk', 'Surat Masuk', 'Catat dan cari surat yang diterima'), pilihan('keluar', 'Surat Keluar', wr() ? 'Ambil nomor dan lihat buku nomor' : 'Lihat buku nomor'));
+    if (!nom.hal) return h('div', { class: 'nomor npilih' }, pilihan('masuk', 'Surat Masuk', 'Catat dan cari surat yang diterima'), pilihan('keluar', 'Surat Keluar', bisaNomor() ? 'Ambil nomor dan lihat buku nomor' : 'Lihat buku nomor'));
     var masuk = nom.hal === 'masuk', st = masuk ? msk : nom, muat = masuk ? muatMasuk : muatNomor, isi;
-    if (st.data) isi = masuk ? [wr() ? kartuCatat() : null, kartuBukuMasuk()] : [wr() ? [kartuAmbil(), kartuAtur()] : null, kartuBuku()];
+    if (st.data) isi = masuk ? [bisaNomor() ? kartuCatat() : null, kartuBukuMasuk()] : [bisaNomor() ? kartuAmbil() : null, wr() ? kartuAtur() : null, kartuBuku()];
     else if (st.dataErr) isi = h('div', { class: 'card' }, h('div', { class: 'msg bad', text: st.dataErr }), h('button', { class: 'btn', type: 'button', text: 'Coba lagi', onclick: function () { st.dataErr = ''; muat(); drawNom(); } }));
     else { if (!st.minta) muat(); isi = h('div', { class: 'card' }, empty('Memuat buku surat…')); }
     return h('div', { class: 'nomor' }, h('div', { class: 'bar2 nkembali' }, h('button', { class: 'btn', type: 'button', id: 'nom-kembali', text: 'Kembali', onclick: function () { bukaNomor(''); } }), h('b', { text: masuk ? 'Surat Masuk' : 'Surat Keluar' })), isi);
@@ -3030,6 +3033,7 @@ function bukaLepas(e) {
     var v;
     if (p2u()) ui.tab = 'agenda';
     if (sdgOnly()) ui.tab = 'sidang';
+    if (nomOnly()) ui.tab = 'nomor';
     if (ui.tab !== 'nomor') nom.hal = ''; // masuk lagi ke menu Nomor selalu mulai dari halaman pilihan
     try {
       v = ui.tab === 'beranda' ? vBeranda() : ui.tab === 'sidang' ? vJadwal('sidang') : ui.tab === 'periksa' ? vJadwal('periksa') : ui.tab === 'bebas' ? vBebas() : ui.tab === 'masuk' ? vMasuk() : ui.tab === 'penghuni' ? vPenghuni() : ui.tab === 'keluar' ? vKeluar() : ui.tab === 'mutasi' ? vMutasi() : ui.tab === 'agenda' ? vAgenda() : ui.tab === 'laporan' ? vLaporan() : ui.tab === 'kirim' ? vKirim() : ui.tab === 'daftar' ? vDaftar() : ui.tab === 'nomor' ? vNomor() : vUnggah();
@@ -3058,7 +3062,7 @@ function bukaLepas(e) {
         btn.disabled = false; btn.textContent = 'Masuk';
         out.append(h('div', { class: 'msg bad', text: errText(er) }));
       });
-    } }, h('h2', { text: kode ? 'Masukkan kode akses' : 'Masuk', style: 'margin:0' }), h('div', { class: 'muted', text: kode ? 'Khusus anggota registrasi. Setelah masuk, perangkat ini tetap masuk sampai Anda memilih Keluar akun.' : 'Khusus anggota registrasi. Akun dibuat oleh admin.' }), em, pw, btn, out);
+    } }, h('h2', { text: kode ? 'Masukkan kode akses' : 'Masuk', style: 'margin:0' }), h('div', { class: 'muted', text: kode ? 'Setelah masuk, perangkat ini tetap masuk sampai Anda memilih Keluar akun.' : 'Khusus anggota registrasi. Akun dibuat oleh admin.' }), em, pw, btn, out);
     return h('div', { class: 'card' }, form);
   }
   async function initWeb() {
@@ -3069,7 +3073,7 @@ function bukaLepas(e) {
     document.querySelector('.navrow').appendChild(lo);
     S.db = St.db; S.sample = St.sample; S.canWrite = St.canWrite();
     if (p2u()) { ui.tab = 'agenda'; document.body.classList.add('p2u'); var tvb = document.getElementById('tvbtn'); if (tvb) tvb.style.display = 'none'; var kjb = document.getElementById('kjbtn'); if (kjb) kjb.style.display = 'none'; }
-    if (sdgOnly()) { ui.tab = 'sidang'; document.body.classList.add('p2u'); var tvb2 = document.getElementById('tvbtn'); if (tvb2) tvb2.style.display = 'none'; var kjb = document.getElementById('kjbtn'); if (kjb) kjb.style.display = 'none'; }
+    if (sdgOnly() || nomOnly()) { ui.tab = nomOnly() ? 'nomor' : 'sidang'; document.body.classList.add('p2u'); var tvb2 = document.getElementById('tvbtn'); if (tvb2) tvb2.style.display = 'none'; var kjb = document.getElementById('kjbtn'); if (kjb) kjb.style.display = 'none'; }
     if (!wr() && (ui.tab === 'unggah' || ui.tab === 'laporan')) ui.tab = 'beranda';
     nav();
     setup();
