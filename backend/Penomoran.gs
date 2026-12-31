@@ -5,7 +5,8 @@
  *  1. Tambahkan berkas ini sebagai Penomoran.gs di proyek Apps Script.
  *  2. Ubah Kode.gs sesuai backend/Kode.penomoran.diff.
  *  3. Isi Script property KODE_NOMOR dengan kode akses khusus nomor surat. Jangan tulis nilainya di repo ini.
- *  4. Terapkan > Kelola deployment > edit > Versi baru (URL tetap).
+ *  4. Isi Script property KODE_ADMIN dengan kode admin pembuka buku nomor. Selama kosong, kode editor yang bisa membukanya.
+ *  5. Terapkan > Kelola deployment > edit > Versi baru (URL tetap).
  *
  * Nomor urut dihitung di sini, di dalam kunci skrip, supaya dua orang tidak mendapat nomor yang sama.
  * Urutan dihitung per kode surat per tahun. Nomor surat yang dihapus tidak dipakai ulang.
@@ -26,10 +27,28 @@ NOMOR_IZIN.sidang = NOMOR_IZIN.nomor; // kode agenda sidang (KODE_SIDANG) juga m
 
 function nomorSalah_(m) { return { error: { code: 'invalid_argument', message: m } }; }
 
+/* Buku nomor surat keluar dikunci: isinya hanya dikirim, diubah, dan dihapus bila kode admin (args.admin) cocok dengan KODE_ADMIN.
+   Selama KODE_ADMIN kosong, kode editor dianggap admin. Hasil: true, false (belum memasukkan kode), atau { error }. */
+function nomorAdmin_(kode, role) {
+  var ad = prop_('KODE_ADMIN');
+  if (!ad) return role === 'editor';
+  if (!kode) return false;
+  var cache = CacheService.getScriptCache(), n = parseInt(cache.get('gagal_admin') || '0', 10);
+  if (n >= 10) return nomorSalah_('Terlalu banyak percobaan kode admin yang salah. Tunggu 10 menit lalu coba lagi.');
+  if (sama_(kode, ad)) return true;
+  cache.put('gagal_admin', String(n + 1), 600);
+  return nomorSalah_('Kode admin salah.');
+}
+
 function penomoran_(op, a, role) {
   a = a || {};
   if (role !== 'editor' && (NOMOR_IZIN[role] || []).indexOf(op) < 0) return { error: { code: 'not_granted', message: 'Kode ini tidak punya izin untuk tindakan ini di menu nomor surat.' } };
-  if (op === 'nomorlist') return nomorList_(a);
+  if (op === 'nomorlist' || op === 'nomorubah' || op === 'nomorhapus') {
+    var admin = nomorAdmin_(a.admin, role);
+    if (admin.error) return admin;
+    if (op === 'nomorlist') return admin ? nomorList_(a) : nomorTerkunci_(role);
+    if (!admin) return nomorSalah_('Buku nomor dikunci. Hanya admin yang bisa mengubahnya.');
+  }
   if (op === 'nomormasuklist') return masukList_(a);
   var f = { nomorbuat: nomorBuat_, nomoratur: nomorAtur_, nomorubah: nomorUbah_, nomorhapus: nomorHapus_, nomormasukbuat: masukBuat_, nomormasukubah: masukUbah_, nomormasukhapus: masukHapus_ }[op];
   if (!f) return nomorSalah_('Operasi tidak dikenal.');
@@ -60,6 +79,12 @@ function nomorCari_(sh, id) {
   var v = sh.getRange(2, 1, last - 1, 1).getValues();
   for (var i = v.length - 1; i >= 0; i--) if (kunci_(v[i][0]) === id) return i + 2;
   return -1;
+}
+
+// Jawaban nomorlist untuk selain admin: tanpa isi buku. Nomor terakhir hanya untuk editor, yang boleh mengaturnya.
+function nomorTerkunci_(role) {
+  var o = nomorBacaAtur_();
+  return { ok: true, terkunci: true, surat: [], total: 0, semua: 0, bulan: [], kodes: [], atur: { format: o.format, akhir: role === 'editor' ? o.akhir : {} }, mulai: NOMOR_BARU };
 }
 
 /* args: { bulan: 'yyyy-MM' atau '', kode, q, ver }. Paling banyak 300 surat terbaru; total tetap dihitung semua. */
