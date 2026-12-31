@@ -134,7 +134,7 @@ button.pri,a.btn.pri{background:var(--accent);border-color:var(--accent);color:v
 button.ghost{border:0;background:none;color:var(--ink3);padding:2px 6px;font-size:12px;cursor:pointer;font-family:inherit}
 button.ghost:hover{color:var(--bad)}
 button:disabled{opacity:.5;cursor:not-allowed}
-input[type=text],input[type=date],select,textarea{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+input[type=text],#nom-adm,input[type=date],select,textarea{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
 textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:12px}
 .bar2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
 .pill{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink2);padding:3px 12px;cursor:pointer}
@@ -186,7 +186,7 @@ details>summary{cursor:pointer;color:var(--ink2);padding:6px 0}
   .badge{white-space:normal}
   .tile b{font-size:24px}
   input[type=checkbox]{width:24px;height:24px}
-  button.btn,label.btn,select,input[type=text],input[type=date]{min-height:40px}
+  button.btn,label.btn,select,input[type=text],#nom-adm,input[type=date]{min-height:40px}
   .bar{grid-template-columns:84px 1fr 40px}
   .pill{padding:7px 14px}
   /* HP: tombol Keluar akun dan tema di baris atas, menu tab dibungkus di bawahnya (tanpa geser) */
@@ -2787,7 +2787,9 @@ function bukaLepas(e) {
   var NFORMAT = { sk: 'WP.11.PAS.2/{urut}/{kode}/{tahun}', lain: 'WP.11.PAS.2/{kode}/{urut}' }; // sama dengan NOMOR_FORMAT di Penomoran.gs
   // kode: pilihan pengguna per baris perihal, mengalahkan saran. data: jawaban nomorlist terakhir.
   // hal: '' = halaman pilihan, 'masuk' atau 'keluar'.
-  var nom = { hal: '', teks: '', alamat: '', kode: {}, antre: null, sibuk: false, msg: '', kind: '', hasil: null, q: '', bulan: '', fk: '', edit: '', ed: null, atur: null, aturMsg: '', aturKind: '', data: null, dataErr: '', minta: 0, timer: 0 };
+  var nom = { hal: '', teks: '', alamat: '', kode: {}, antre: null, sibuk: false, msg: '', kind: '', hasil: null, q: '', bulan: '', fk: '', edit: '', ed: null, atur: null, aturMsg: '', aturKind: '', data: null, dataErr: '', minta: 0, timer: 0, adm: '', admIsi: '', admErr: '' };
+  // Buku nomor dikunci di server. Kode admin (nom.adm) hanya disimpan di memori: memuat ulang halaman menguncinya lagi.
+  function nomAdm(op, args) { return window.Store.nomor(op, Object.assign({ admin: nom.adm }, args)); }
   function bisaNomor() { return wr() || nomOnly() || sdgOnly(); } // kode nomor surat dan kode agenda sidang: ambil, catat, dan ubah, tanpa hapus dan tanpa pengaturan
   function drawNom() { if (ui.tab === 'nomor') render(); }
   function barisTeks(t) { return String(t || '').split(/\r?\n/).map(nm).filter(Boolean); }
@@ -2802,7 +2804,7 @@ function bukaLepas(e) {
   async function muatNomor(diam) {
     var ke = ++nom.minta, d = nom.data;
     try {
-      var r = await window.Store.nomor('nomorlist', { bulan: nom.bulan, kode: nom.fk, q: nom.q, ver: diam && d ? d.ver : '' });
+      var r = await nomAdm('nomorlist', { bulan: nom.bulan, kode: nom.fk, q: nom.q, ver: diam && d ? d.ver : '' });
       if (ke !== nom.minta || r.sama) return; // jawaban lama untuk saringan yang sudah diganti diabaikan
       nom.data = r; nom.dataErr = '';
     } catch (e) { if (ke !== nom.minta || diam && d) return; nom.dataErr = nomorGagal(e); }
@@ -2895,7 +2897,7 @@ function bukaLepas(e) {
     var hs = null;
     if (nom.hasil) {
       var sb = h('button', { class: 'btn', type: 'button', text: 'Salin semua', onclick: function () { salin(nom.hasil.map(function (x) { return x.nomor + ' ' + x.ket; }).join('\n'), sb); } });
-      hs = h('div', { class: 'nhasil', role: 'status' }, h('div', { class: 'msg ok', text: nom.hasil.length + ' nomor sudah keluar dan tercatat di buku nomor.' }),
+      hs = h('div', { class: 'nhasil', role: 'status' }, h('div', { class: 'msg ok', text: nom.hasil.length + ' nomor sudah keluar dan tercatat di buku nomor.' + (nom.data && nom.data.terkunci ? ' Salin sekarang, karena buku nomor dikunci.' : '') }),
         table([{ h: 'Nomor', f: function (x) { return h('span', { class: 'mono nno', text: x.nomor }); } }, { h: 'Perihal', f: function (x) { return x.ket; } }], nom.hasil, null, true), h('div', { class: 'bar2 nact' }, sb));
     }
     return h('div', { class: 'card' }, h('h2', { text: 'Ambil nomor surat' }),
@@ -2904,7 +2906,26 @@ function bukaLepas(e) {
       h('datalist', { id: 'dl-kode' }, Object.keys(window.KODE_ARSIP).map(function (k) { return h('option', { value: k, text: namaKode(k) }); })),
       daftar, nom.msg ? h('div', { class: 'msg ' + nom.kind, role: 'status', text: nom.msg }) : null, h('div', { class: 'bar2 nact' }, go1), hs);
   }
+  async function bukaBuku(kd) {
+    if (!kd || nom.admSibuk) return;
+    nom.admSibuk = true; nom.admErr = ''; drawNom();
+    try {
+      var r = await window.Store.nomor('nomorlist', { admin: kd, bulan: '', kode: '', q: '', ver: '' });
+      if (r.terkunci) nom.admErr = 'Kode admin belum dipasang di server.';
+      else { nom.minta++; nom.adm = kd; nom.admIsi = ''; nom.q = nom.bulan = nom.fk = ''; nom.data = r; }
+    } catch (e) { nom.admErr = nomorGagal(e); }
+    nom.admSibuk = false; drawNom();
+  }
+  function kunciBuku() { nom.adm = ''; nom.edit = ''; nom.q = nom.bulan = nom.fk = ''; nom.data = null; nom.gambar = null; muatNomor(); drawNom(); }
+  function kartuKunci() {
+    nom.gambar = function () { if (!nom.data.terkunci) drawNom(); };
+    var i = h('input', { type: 'password', id: 'nom-adm', autocomplete: 'off', placeholder: 'Kode admin', 'aria-label': 'Kode admin', value: nom.admIsi, disabled: !!nom.admSibuk, oninput: function () { nom.admIsi = i.value; } });
+    return h('div', { class: 'card' }, h('h2', { text: 'Buku nomor' }), h('p', { class: 'muted', text: 'Buku nomor dikunci. Hanya admin yang bisa membukanya.' }),
+      h('form', { class: 'bar2 nact', onsubmit: function (e) { e.preventDefault(); bukaBuku(i.value.trim()); } }, i, h('button', { class: 'btn', type: 'submit', id: 'nom-buka', disabled: !!nom.admSibuk, text: nom.admSibuk ? 'Membuka…' : 'Buka' })),
+      nom.admErr ? h('div', { class: 'msg bad', role: 'status', text: nom.admErr }) : null);
+  }
   function kartuBuku() {
+    if (nom.data.terkunci) return kartuKunci();
     var judul = h('h2'), isi = h('div'), sel = h('span', { class: 'ngab' }), tunda;
     function pilih(k, label, opts) { var s = h('select', { id: 'nom-f-' + k, 'aria-label': label, value: nom[k], onchange: function () { nom[k] = s.value; muatNomor(); } }, h('option', { value: '', text: label }), opts.map(function (o) { return h('option', { value: o[0], text: o[1] }); })); return s; }
     function inp(f, type, label) { var i = h('input', { type: type, id: 'ne-' + f, class: 'ninp', value: nom.ed[f] || '', placeholder: label, 'aria-label': label, oninput: function () { nom.ed[f] = i.value; } }); return i; }
@@ -2913,7 +2934,7 @@ function bukaLepas(e) {
       b.addEventListener('click', function () {
         if (!armed) { armed = true; b.textContent = 'Yakin?'; tm = setTimeout(function () { armed = false; b.textContent = 'Hapus'; }, 3000); return; }
         clearTimeout(tm); b.disabled = true;
-        window.Store.nomor('nomorhapus', { id: x.id }).then(function () { return muatNomor(); }).catch(function (er) { b.disabled = false; banner('Gagal menghapus: ' + errText(er), 'bad'); });
+        nomAdm('nomorhapus', { id: x.id }).then(function () { return muatNomor(); }).catch(function (er) { b.disabled = false; banner('Gagal menghapus: ' + errText(er), 'bad'); });
       });
       return b;
     }
@@ -2924,10 +2945,11 @@ function bukaLepas(e) {
       }
       return [h('button', { class: 'btn pri', type: 'button', text: 'Simpan', onclick: function (e) {
         var b = e.currentTarget; b.disabled = true;
-        window.Store.nomor('nomorubah', { id: x.id, tgl: nom.ed.tgl, ket: nom.ed.ket, alamat: nom.ed.alamat, cat: nom.ed.cat }).then(function () { nom.edit = ''; banner(''); return muatNomor(); }).catch(function (er) { b.disabled = false; banner('Gagal menyimpan: ' + errText(er), 'bad'); });
+        nomAdm('nomorubah', { id: x.id, tgl: nom.ed.tgl, ket: nom.ed.ket, alamat: nom.ed.alamat, cat: nom.ed.cat }).then(function () { nom.edit = ''; banner(''); return muatNomor(); }).catch(function (er) { b.disabled = false; banner('Gagal menyimpan: ' + errText(er), 'bad'); });
       } }), ' ', h('button', { class: 'ghost', type: 'button', text: 'Batal', onclick: function () { nom.edit = ''; banner(''); gambar(); } })];
     }
     function gambar() {
+      if (nom.data.terkunci) return drawNom();
       var D = nom.data, rows = D.surat, ak = document.activeElement, aid = ak && isi.contains(ak) ? ak.id : '';
       judul.textContent = 'Buku nomor (' + D.semua + ')';
       clear(sel).append(pilih('bulan', 'Semua bulan', D.bulan.map(function (b) { return [b, new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(b + '-01T00:00:00Z'))]; })), pilih('fk', 'Semua kode', D.kodes.map(function (k) { return [k, k]; })));
@@ -2944,7 +2966,7 @@ function bukaLepas(e) {
     nom.gambar = gambar;
     var qi = h('input', { type: 'text', id: 'nom-q', placeholder: 'Cari perihal atau nomor', 'aria-label': 'Cari perihal atau nomor', value: nom.q, oninput: function () { nom.q = qi.value; clearTimeout(tunda); tunda = setTimeout(muatNomor, 400); } });
     gambar();
-    return h('div', { class: 'card' }, judul, h('div', { class: 'bar2' }, qi, sel), isi);
+    return h('div', { class: 'card' }, judul, h('div', { class: 'bar2' }, qi, sel, nom.adm ? h('button', { class: 'btn', type: 'button', id: 'nom-kunci', text: 'Kunci lagi', onclick: kunciBuku }) : null), isi);
   }
   // ed: { id, terima, agenda, nomor, tgl, asal, ket } saat sebuah surat masuk diubah. antre: kiriman yang jawabannya hilang di jalan.
   var MASUK_KOSONG = { asal: '', nomor: '', tgl: '', ket: '' };
@@ -3023,7 +3045,7 @@ function bukaLepas(e) {
       if (nom.hal === 'masuk' && !msk.sibuk && !msk.ed) muatMasuk();
     }, 20000);
     function pilihan(hal, judul, ket) { return h('button', { type: 'button', class: 'card npil', id: 'nom-ke-' + hal, onclick: function () { bukaNomor(hal); } }, h('b', { text: judul }), h('span', { text: ket })); }
-    if (!nom.hal) return h('div', { class: 'nomor npilih' }, pilihan('masuk', 'Surat Masuk', 'Catat dan cari surat yang diterima'), pilihan('keluar', 'Surat Keluar', bisaNomor() ? 'Ambil nomor dan lihat buku nomor' : 'Lihat buku nomor'));
+    if (!nom.hal) return h('div', { class: 'nomor npilih' }, pilihan('masuk', 'Surat Masuk', 'Catat dan cari surat yang diterima'), pilihan('keluar', 'Surat Keluar', bisaNomor() ? 'Ambil nomor surat' : 'Buku nomor, khusus admin'));
     var masuk = nom.hal === 'masuk', st = masuk ? msk : nom, muat = masuk ? muatMasuk : muatNomor, isi;
     if (st.data) isi = masuk ? [bisaNomor() ? kartuCatat() : null, kartuBukuMasuk()] : [bisaNomor() ? kartuAmbil() : null, wr() ? kartuAtur() : null, kartuBuku()];
     else if (st.dataErr) isi = h('div', { class: 'card' }, h('div', { class: 'msg bad', text: st.dataErr }), h('button', { class: 'btn', type: 'button', text: 'Coba lagi', onclick: function () { st.dataErr = ''; muat(); drawNom(); } }));
